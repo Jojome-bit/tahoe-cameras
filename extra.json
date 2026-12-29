@@ -1,13 +1,31 @@
 {
  "lifts": {
-  "at": "2026-12-29T14:49-08:00",
+  "at": "2026-12-29T15:49-08:00",
   "open": 13,
   "of": 27,
   "note": "One lift is scheduled to open and 13 are closed, the Gondola, Sky, Comet, Dipper and Tamarack among them. Lifts run 9 AM to 4 PM."
  },
  "posts": {
-  "at": "2026-12-29T14:49-08:00",
+  "at": "2026-12-29T15:49-08:00",
   "items": [
+   {
+    "who": "CHP South Lake Tahoe",
+    "when": "Tue Dec 29, about 3:27 PM",
+    "text": "Sierra-at-Tahoe ski resort will be closed Wednesday, Dec 30, because of the extreme weather.",
+    "url": "https://x.com/CHPSouthLake"
+   },
+   {
+    "who": "Caltrans District 3",
+    "when": "Tue Dec 29, about 3:22 PM",
+    "text": "Chains are required on every Sierra highway in the Tahoe region, including I-80 between Truckee and Drum and US-50 between Twin Bridges and Meyers. Stay home unless you absolutely have to travel.",
+    "url": "https://x.com/CaltransDist3"
+   },
+   {
+    "who": "Caltrans District 3",
+    "when": "Tue Dec 29, about 3:10 PM",
+    "text": "As of 2:30 PM, SR-89 is closed to big rigs at the split with SR-49 in Sierra County.",
+    "url": "https://x.com/CaltransDist3"
+   },
    {
     "who": "CHP South Lake Tahoe",
     "when": "Tue Dec 29, about 2:39 PM",
@@ -19,24 +37,6 @@
     "when": "Tue Dec 29, about 1:43 PM",
     "text": "As of 1:30 PM, big rigs are held on I-80 at Applegate eastbound and at the state line westbound, and on SR-20 at Nevada Street, because of spinouts.",
     "url": "https://x.com/CaltransDist3"
-   },
-   {
-    "who": "Caltrans District 3",
-    "when": "Tue Dec 29, about 11:52 AM",
-    "text": "If you insist on driving through the Sierra in this storm, have chains available and ready. If not, you'll be turned around.",
-    "url": "https://x.com/CaltransDist3"
-   },
-   {
-    "who": "Caltrans District 3",
-    "when": "Tue Dec 29, about 10:21 AM",
-    "text": "If you haven't left the Bay Area or Sacramento Valley for the Sierra yet, it's too late. Whiteout blizzard conditions are expected through New Year's Day, and staying home is the best choice.",
-    "url": "https://x.com/CaltransDist3"
-   },
-   {
-    "who": "CHP South Lake Tahoe",
-    "when": "Mon Dec 28, early afternoon",
-    "text": "Crews are working to keep the road open ahead of the storm. Drive cautiously and patiently.",
-    "url": "https://x.com/CHPSouthLake"
    }
   ]
  }
