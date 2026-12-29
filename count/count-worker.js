@@ -31,14 +31,14 @@ async function frame({id,t,bmp}){const T0=performance.now(),W=bmp.width,H=bmp.he
  // drop the lost ones. A car that stands still may be hidden for longer
  S.tr=S.tr.filter(k=>{const still=k.n>8&&Math.hypot(k.vx,k.vy)<k.w*.15;if(dt(k)<(still?12:1.6))return true;end(S,k);return false});
  if(S.gate)for(const k of S.tr)if(k.t==t)cross(S,k,id);
- if(!S.gate||t-S.gt>90)learn(S,t,id);
+ if(!S.gate||t-S.gt>25)learn(S,t,id);
  for(const k of[...S.tr,...S.old])if(k.hit&&!k.told&&(t-k.hit>1.5||!S.tr.includes(k))){k.told=1;const r=await kind(k,S);postMessage({n:{id,t:k.hit,...r,dir:k.dir,track:k.i,crop:dbg?k.crop.transferToImageBitmap():0}})}S.old=S.old.filter(k=>!k.told&&k.hit);
  const boxes=dbg?S.tr.map(k=>[k.i,k.b.x,k.b.y,k.b.w,k.b.h,k.t==t,!!k.hit]):0;bmp.close();postMessage({done:id,t,ms:performance.now()-T0,boxes})}
 const end=(S,k)=>{const a=k.p[0],b=k.p.at(-1);if(k.n>=4&&Math.hypot(b[1]-a[1],b[2]-a[2])>1.2*Math.max(...k.p.map(p=>p[3]))){S.hist.push(k);if(S.hist.length>60)S.hist.shift();S.miss=k.hit?0:(S.miss||0)+1;if(S.gate&&S.miss>7){S.hist=S.hist.slice(-8);S.gate=0;S.miss=0}}S.old.push(k)};
 // The counting line sits where the most vehicles were followed without a break, and as near the camera as possible
-function learn(S,t,id){const M=[...S.hist,...S.tr.filter(k=>k.n>=4&&!S.hist.includes(k)&&Math.hypot(k.cx-k.p[0][1],k.cy-k.p[0][2])>1.2*k.w)];if(M.length<(S.gate?12:3))return;let best=0;
- for(const ax of[2,1]){const N=ax==2?S.H:S.W;for(let q=.12;q<.93;q+=.03){const g=q*N;let n=0,sz=0;for(const k of M){const v=k.p.map(p=>p[ax]),lo=Math.min(...v),hi=Math.max(...v);if(lo<g-N*.05&&hi>g+N*.05){n++;let b=1e9,w=0;for(const p of k.p){const d=Math.abs(p[ax]-g);if(d<b){b=d;w=p[3]}}sz+=w}}if(n<2)continue;sz/=n;const sc=n*Math.min(1,sz/(S.W*.08))**.5;if(!best||sc>best.sc)best={ax,g,sc,n,of:M.length}}}
- if(!best)return;S.gt=t;const o=S.gate;if(o&&(best.sc<o.sc*1.3||best.ax==o.ax&&Math.abs(best.g-o.g)<.05*S.H))return;S.gate=best;postMessage({gate:{id,...best}});for(const k of new Set([...M,...S.old,...S.tr]))cross(S,k,id,1)}
+function learn(S,t,id){const M=[...S.hist,...S.tr.filter(k=>k.n>=4&&!S.hist.includes(k)&&Math.hypot(k.cx-k.p[0][1],k.cy-k.p[0][2])>1.2*k.w)];if(!S.t0)S.t0=t;if(S.gate)S.gt=t;if(M.length<(S.gate?S.gate.of+2:t-S.t0>40?2:6))return;let best=0;
+ for(const ax of[2,1]){const N=ax==2?S.H:S.W;for(let q=.12;q<.93;q+=.03){const g=q*N;let n=0,sz=0;for(const k of M){const v=k.p.map(p=>p[ax]),lo=Math.min(...v),hi=Math.max(...v);if(lo<g-N*.05&&hi>g+N*.05){n++;let b=1e9,w=0;for(const p of k.p){const d=Math.abs(p[ax]-g);if(d<b){b=d;w=p[3]}}sz+=w}}if(n<2)continue;sz/=n;const sc=n*Math.min(1,sz/(S.W*.08))**.5;if(S.gate&&S.gate.ax==ax&&Math.abs(S.gate.g-g)<1)S.gate.sc=sc,S.gate.n=n,S.gate.of=M.length;if(!best||sc>best.sc)best={ax,g,sc,n,of:M.length}}}
+ if(!best)return;S.gt=t;const o=S.gate;if(o&&(best.sc<o.sc*1.15||best.ax==o.ax&&Math.abs(best.g-o.g)<.05*S.H))return;S.gate=best;postMessage({gate:{id,...best}});for(const k of new Set([...M,...S.old,...S.tr]))cross(S,k,id,1)}
 function cross(S,k,id,all){if(k.hit||k.n<3)return;const{ax,g}=S.gate,p=k.p,N=ax==2?S.H:S.W,m=N*.012;let side=0,first=0;for(const q of p){const s=q[ax]>g+m?1:q[ax]<g-m?-1:0;if(!s)continue;if(!first)first=s;side=s;if(s!=first){const lat=q[3-ax],d=s;
   // the same vehicle can't cross twice in the same lane within a moment, and a trailer goes with its truck
   if(S.got.some(o=>o.d==d&&Math.abs(o.t-q[0])<.9&&Math.abs(o.lat-lat)<.55*q[3]||o.d==d&&o.k!=k&&hitch(S,o.k,k,q))){k.hit=q[0];k.told=1;return}
