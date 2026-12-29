@@ -1,15 +1,46 @@
 // Counts vehicles in camera frames, on the viewer's own device. Nothing leaves the browser.
-// in:  {go:{ort,wasm:{mjs,wasm},det,cls,gpu}} once, then {f:{id,t,bmp}} per frame, {reset:id}
-// out: {ready}, {done:id,ms}, {n:{id,t,kind,p,dir,crop?}}, {gate:{id,...}}
-let D,C,HEAD,SZ=416,dbg=0;const cams={};
+// in:  {go:{ort,wasm:{mjs,wasm},det,cls,gpu}} once, then {cams:[{id,u}]} to follow broadcasts, or {f:{id,t,bmp}} per frame, {reset:id}
+// out: {ready}, {done:id,ms}, {w:{id,s}} seconds watched, {down:id}, {nodec:id}, {n:{id,t,kind,p,dir,crop?}}, {gate:{id,...}}
+let D,CPU,C,HEAD,SZ=416,dbg=0;const cams={};
 const cv=new OffscreenCanvas(SZ,SZ),cx=cv.getContext("2d",{willReadFrequently:true}),c2=new OffscreenCanvas(224,224),x2=c2.getContext("2d",{willReadFrequently:true});
 const V=[2,5,7]; // car, bus, truck in the detector's list
-self.onmessage=async e=>{const m=e.data;try{if(m.go)await init(m.go);else if(m.reset)delete cams[m.reset];else if(m.f)await frame(m.f)}catch(x){postMessage({err:String(x&&x.message||x),id:m.f&&m.f.id})}};
+// one thing at a time: a graphics chip freezes when two pictures are sent to it at once
+let line=Promise.resolve();const inLine=f=>{const p=line.then(f);line=p.catch(()=>{});return p};
+self.onmessage=e=>{const m=e.data;if(m.cams){FPS=m.fps||FPS;return follow(m.cams)}inLine(async()=>{if(m.go)await init(m.go);else if(m.reset)delete cams[m.reset];else if(m.f)await frame(m.f)}).catch(x=>postMessage({err:String(x&&x.message||x),id:m.f&&m.f.id}))};
+const rest=ms=>new Promise(r=>setTimeout(r,ms)),soon=(p,ms)=>Promise.race([p,rest(ms).then(()=>{throw Error("too slow")})]);
+
+/* The feed. Reads each camera's video straight from Caltrans, so counting goes on while the page is in the background */
+let FPS=6;const feeds={};
+const follow=list=>{for(const id in feeds)if(!list.some(c=>c.id==id)){feeds[id].stop=1;delete feeds[id]}for(const c of list)if(!feeds[c.id])feeds[c.id]=feed({id:c.id,u:c.u,t0:c.t||0,q:[],ls:-1,dec:0,pid:0,bad:0})};
+function feed(c){(async()=>{let seq=-1,ok=Date.now(),list="";while(!c.stop){const t0=Date.now();try{
+  if(!list){const a=await get1(c.u);list=new URL(a.split("\n").find(l=>l&&l[0]!="#").trim(),c.u).href}
+  const b=await get1(list),L=b.split("\n").map(l=>l.trim()),n0=+(/MEDIA-SEQUENCE:(\d+)/.exec(b)||[0,0])[1],S=L.filter(l=>l&&l[0]!="#").map((u,i)=>({n:n0+i,u:new URL(u,list).href}));
+  if(seq>=0&&S.length&&S.at(-1).n<seq)seq=-1;let N=S.filter(x=>x.n>seq);if(seq<0)N=N.slice(-2);
+  for(const x of N){if(c.stop)break;if(c.pid&&seq>=0&&x.n>seq+1)c.pes=0;const r=await soon(fetch(x.u),2e4);if(!r.ok)throw Error(r.status);const d=new Uint8Array(await r.arrayBuffer());seq=x.n;ok=Date.now();await play(c,d)}
+ }catch(x){if(c.stop)break;list="";if(x&&x.name=="NotSupportedError"){postMessage({nodec:c.id});break}if(++c.bad>2||+x.message>=400){postMessage({down:c.id});c.bad=0}}
+ if(Date.now()-ok>35e3){postMessage({down:c.id});ok=Date.now()}
+ await rest(Math.max(500,3e3-(Date.now()-t0)))}
+ try{c.dec&&c.dec.close()}catch(x){}for(const f of c.q)f.close();c.q=[]})();return c}
+const get1=async u=>{const r=await soon(fetch(u,{cache:"no-store"}),15e3);if(!r.ok)throw Error(r.status);return r.text()};
+// takes the pictures out of one piece of the broadcast (MPEG transport stream, H.264)
+function units(c,d){const U=[];let o=0;while(o<d.length&&d[o]!=71)o++;const put=()=>{const p=c.pes;c.pes=0;if(!p||!p.n)return;const b=new Uint8Array(p.n);let k=0;for(const a of p.a){b.set(a,k);k+=a.length}if(b[0]||b[1]||b[2]!=1)return;const h=9+b[8];if(!(b[7]&128))return;const t=(b[9]>>1&7)*2**30+(b[10]<<22|(b[11]>>1)<<15|b[12]<<7|b[13]>>1),v=b.subarray(h);let key=0,sps=0;for(let i=0;i+4<v.length;i++)if(!v[i]&&!v[i+1]&&v[i+2]==1){const y=v[i+3]&31;if(y==7)sps=[v[i+4],v[i+5],v[i+6]];if(y==5)key=1;if(y==1||y==5)break;i+=3}U.push({t:t/9e4,v,key,sps})};
+ for(;o+188<=d.length;o+=188){if(d[o]!=71)continue;const st=d[o+1]&64,pid=(d[o+1]&31)<<8|d[o+2],af=d[o+3]>>4&3;let i=o+4;if(af&2)i+=1+d[i];if(!(af&1)||i>=o+188)continue;
+  if(pid==0&&st){i+=1+d[i];const e=i+3+((d[i+1]&15)<<8|d[i+2])-4;for(let j=i+8;j<e;j+=4)if(d[j]<<8|d[j+1])c.pmt=(d[j+2]&31)<<8|d[j+3]}
+  else if(pid==c.pmt&&st){i+=1+d[i];const e=i+3+((d[i+1]&15)<<8|d[i+2])-4;for(let j=i+12+((d[i+10]&15)<<8|d[i+11]);j<e;j+=5+((d[j+3]&15)<<8|d[j+4]))if(d[j]==27){c.pid=(d[j+1]&31)<<8|d[j+2];break}}
+  else if(pid==c.pid&&c.pid){if(st){put();c.pes={a:[],n:0}}if(c.pes){const a=d.subarray(i,o+188);c.pes.a.push(a);c.pes.n+=a.length}}}put();return U}
+async function play(c,d){const eat=async()=>{while(c.q.length){const f=c.q.shift();if(c.stop){f.close();continue}const t=f.timestamp/1e6;try{await inLine(()=>soon(frame({id:c.id,t,bmp:f}),6e3))}catch(x){try{f.close()}catch(y){}if(D!=CPU)D=CPU;else throw x}const dt=t-(c.lt??t);if(dt>0&&dt<6)c.sec=(c.sec||0)+dt;c.lt=t;if(c.sec>=2){postMessage({w:{id:c.id,s:c.sec,t}});c.sec=0}}};
+ for(const u of units(c,d)){if(c.stop)return;if(c.dec&&c.dec.state=="closed"){c.dec=0;c.bad++}
+  if(!c.dec){if(!u.key||!u.sps)continue;c.ls=-1;const codec="avc1."+u.sps.map(x=>x.toString(16).padStart(2,"0")).join(""),z=await VideoDecoder.isConfigSupported({codec});if(!z.supported){const e=Error("video");e.name="NotSupportedError";throw e}
+   c.dec=new VideoDecoder({output:f=>{const t=f.timestamp/1e6;if(t>=c.ls&&t-c.ls<1/FPS-.004&&c.ls>=0||c.stop||t<=c.t0&&c.t0-t<120)return f.close();c.ls=t;c.q.push(f);c.bad=0},error:()=>{}});c.dec.configure({codec})}
+  c.dec.decode(new EncodedVideoChunk({type:u.key?"key":"delta",timestamp:Math.round(u.t*1e6),data:u.v}));
+  await eat();for(let n=0;c.dec.state=="configured"&&(c.dec.decodeQueueSize>5||c.q.length)&&n<3e3;n++){await eat();await rest(2)}}
+ for(let n=0;n<40&&!c.stop;n++){await rest(2);await eat()}}
+
 async function init(o){dbg=o.dbg;const B=o.base||"";let how="cpu",gpu=0;if(o.gpu&&self.navigator&&navigator.gpu)try{gpu=await navigator.gpu.requestAdapter()}catch(x){}
  if(!self.ort)importScripts(B+(gpu?"ort.webgpu.min.js":"ort.wasm.min.js"));if(o.wasm)ort.env.wasm.wasmPaths=o.wasm;else ort.env.wasm.wasmPaths=B;ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||1):1;ort.env.logLevel="error";
  const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+" "+r.status);return new Uint8Array(await r.arrayBuffer())},mk=(b,p)=>ort.InferenceSession.create(b,{executionProviders:p,logSeverityLevel:3}),d=await get(o.det||B+"yolox_nano.onnx");
  // the graphics chip is used only when it gives the same answer as the processor
- const cpu=await mk(d,["wasm"]),im=new Float32Array(3*SZ*SZ).map((_,i)=>(i*7919%SZ+i/SZ|0)%256),go=async s=>(await s.run({[s.inputNames[0]]:new ort.Tensor("float32",im,[1,3,SZ,SZ])}))[s.outputNames[0]].data,time=async s=>{await go(s);const t=performance.now();for(let i=0;i<3;i++)await go(s);return(performance.now()-t)/3};D=cpu;let ms=await time(cpu);
+ const cpu=await mk(d,["wasm"]),im=new Float32Array(3*SZ*SZ).map((_,i)=>(i*7919%SZ+i/SZ|0)%256),go=async s=>(await s.run({[s.inputNames[0]]:new ort.Tensor("float32",im,[1,3,SZ,SZ])}))[s.outputNames[0]].data,time=async s=>{await go(s);const t=performance.now();for(let i=0;i<3;i++)await go(s);return(performance.now()-t)/3};D=CPU=cpu;let ms=await time(cpu);
  if(gpu)try{const g=await mk(d,["webgpu"]),x=await go(cpu),y=await go(g);let m=0;for(let i=0;i<x.length;i++)m=Math.max(m,Math.abs(x[i]-y[i]));const t=await time(g);if(m<.05&&t<ms){D=g;ms=t;how="gpu"}else g.release()}catch(x){}
  HEAD=await(await fetch(B+"types.json")).json().catch(()=>0);if(HEAD)C=await mk(await get(o.cls||B+"el4f.onnx"),["wasm"]);postMessage({ready:how,ms})}
 const G=(()=>{const g=[];for(const s of[8,16,32])for(let y=0;y<SZ/s;y++)for(let x=0;x<SZ/s;x++)g.push([x,y,s]);return g})();
@@ -19,7 +50,7 @@ async function detect(b,r){ // r: the part of the picture to look at, in picture
  const o=await D.run({[D.inputNames[0]]:new ort.Tensor("float32",f,[1,3,SZ,SZ])}),y=o[D.outputNames[0]].data,q=[];
  for(let i=0;i<G.length;i++){const j=i*85,ob=y[j+4];if(ob<.1)continue;let s=0,c=0;for(const v of V){const z=ob*y[j+5+v];if(z>s){s=z;c=v}}if(s<.12)continue;const[gx,gy,st]=G[i],w=Math.exp(y[j+2])*st/k,h=Math.exp(y[j+3])*st/k;q.push({x:(y[j]+gx)*st/k-w/2+r.x,y:(y[j+1]+gy)*st/k-h/2+r.y,w,h,s,c})}
  q.sort((a,b)=>b.s-a.s);const z=[];for(const a of q)if(!z.some(b=>iou(a,b)>.45||iou(a,b,1)>.75))z.push(a);return z}
-async function frame({id,t,bmp}){const T0=performance.now(),W=bmp.width,H=bmp.height;let S=cams[id];if(!S||S.W!=W)S=cams[id]={W,H,tr:[],old:[],hist:[],gate:0,n:0,seq:0,last:t,roi:{x:0,y:0,w:W,h:H},got:[]};
+async function frame({id,t,bmp}){const T0=performance.now(),W=bmp.displayWidth||bmp.width,H=bmp.displayHeight||bmp.height;let S=cams[id];if(!S||S.W!=W)S=cams[id]={W,H,tr:[],old:[],hist:[],gate:0,n:0,seq:0,last:t,roi:{x:0,y:0,w:W,h:H},got:[]};
  if(t<S.last||t-S.last>6){S.tr=[];S.old=[];S.got=[];S.gt=t}S.last=t;
  const B=(await detect(bmp,S.roi)).filter(b=>b.w>W*.02&&b.w<W*.8&&b.h<H*.85),cen=b=>[b.x+b.w/2,b.y+b.h/2],dt=k=>t-k.t;
  for(const k of S.tr){const d=dt(k),f=Math.min(d,1.2);k.px=k.cx+k.vx*f;k.py=k.cy+k.vy*f}
