@@ -1,12 +1,13 @@
 // Counts vehicles in camera frames, on the viewer's own device. Nothing leaves the browser.
 // in:  {go:{ort,wasm:{mjs,wasm},det,cls,gpu}} once, then {cams:[{id,u}]} to follow broadcasts, or {f:{id,t,bmp}} per frame, {reset:id}
 // out: {ready}, {done:id,ms}, {w:{id,s}} seconds watched, {down:id}, {nodec:id}, {n:{id,t,kind,p,dir,crop?}}, {gate:{id,...}}
-let D,CPU,C,HEAD,SZ=416,dbg=0;const cams={};
+// zones: the part of the picture to look at for cameras where the cars are small, as shares of its width and height
+const zones={};let D,CPU,C,HEAD,SZ=416,dbg=0;const cams={};
 const cv=new OffscreenCanvas(SZ,SZ),cx=cv.getContext("2d",{willReadFrequently:true}),c2=new OffscreenCanvas(224,224),x2=c2.getContext("2d",{willReadFrequently:true});
 const V=[2,5,7]; // car, bus, truck in the detector's list
 // one thing at a time: a graphics chip freezes when two pictures are sent to it at once
 let line=Promise.resolve();const inLine=f=>{const p=line.then(f);line=p.catch(()=>{});return p};
-self.onmessage=e=>{const m=e.data;if(m.cams){FPS=m.fps||FPS;return follow(m.cams)}inLine(async()=>{if(m.go)await init(m.go);else if(m.reset)delete cams[m.reset];else if(m.f)await frame(m.f)}).catch(x=>postMessage({err:String(x&&x.message||x),id:m.f&&m.f.id}))};
+self.onmessage=e=>{const m=e.data;if(m.zones)Object.assign(zones,m.zones);if(m.cams){FPS=m.fps||FPS;return follow(m.cams)}inLine(async()=>{if(m.go)await init(m.go);else if(m.reset)delete cams[m.reset];else if(m.f)await frame(m.f)}).catch(x=>postMessage({err:String(x&&x.message||x),id:m.f&&m.f.id}))};
 const rest=ms=>new Promise(r=>setTimeout(r,ms)),soon=(p,ms)=>Promise.race([p,rest(ms).then(()=>{throw Error("too slow")})]);
 
 /* The feed. Reads each camera's video straight from Caltrans, so counting goes on while the page is in the background */
@@ -50,9 +51,9 @@ async function detect(b,r){ // r: the part of the picture to look at, in picture
  const o=await D.run({[D.inputNames[0]]:new ort.Tensor("float32",f,[1,3,SZ,SZ])}),y=o[D.outputNames[0]].data,q=[];
  for(let i=0;i<G.length;i++){const j=i*85,ob=y[j+4];if(ob<.1)continue;let s=0,c=0;for(const v of V){const z=ob*y[j+5+v];if(z>s){s=z;c=v}}if(s<.12)continue;const[gx,gy,st]=G[i],w=Math.exp(y[j+2])*st/k,h=Math.exp(y[j+3])*st/k;q.push({x:(y[j]+gx)*st/k-w/2+r.x,y:(y[j+1]+gy)*st/k-h/2+r.y,w,h,s,c})}
  q.sort((a,b)=>b.s-a.s);const z=[];for(const a of q)if(!z.some(b=>iou(a,b)>.45||iou(a,b,1)>.75))z.push(a);return z}
-async function frame({id,t,bmp}){const T0=performance.now(),W=bmp.displayWidth||bmp.width,H=bmp.displayHeight||bmp.height;let S=cams[id];if(!S||S.W!=W)S=cams[id]={W,H,tr:[],old:[],hist:[],gate:0,n:0,seq:0,last:t,roi:{x:0,y:0,w:W,h:H},got:[]};
+async function frame({id,t,bmp}){const T0=performance.now(),W=bmp.displayWidth||bmp.width,H=bmp.displayHeight||bmp.height;let S=cams[id];if(!S||S.W!=W)S=cams[id]={W,H,tr:[],old:[],hist:[],gate:0,n:0,seq:0,last:t,roi:(z=>({x:z[0]*W,y:z[1]*H,w:z[2]*W,h:z[3]*H}))(zones[id]||[0,0,1,1]),got:[]};
  if(t<S.last||t-S.last>6){S.tr=[];S.old=[];S.got=[];S.gt=t}S.last=t;
- const B=(await detect(bmp,S.roi)).filter(b=>b.w>W*.02&&b.w<W*.8&&b.h<H*.85),cen=b=>[b.x+b.w/2,b.y+b.h/2],dt=k=>t-k.t;
+ const B=(await detect(bmp,S.roi)).filter(b=>b.w>S.roi.w*.025&&b.w<W*.8&&b.h<H*.85),cen=b=>[b.x+b.w/2,b.y+b.h/2],dt=k=>t-k.t;
  for(const k of S.tr){const d=dt(k),f=Math.min(d,1.2);k.px=k.cx+k.vx*f;k.py=k.cy+k.vy*f}
  const cell=(x,y)=>Math.min(11,x/W*12|0)+12*Math.min(8,y/H*9|0),F=S.flow||(S.flow={});const pair=(L,K)=>{const c=[];for(const b of L)for(const k of K){const[bx,by]=cen(b),dg=Math.hypot(k.w,k.h),d=Math.min(Math.hypot(bx-k.px,by-k.py),k.n<3&&k.fl?Math.hypot(bx-k.cx-k.fl[0]*dt(k),by-k.cy-k.fl[1]*dt(k))*1.05:1e9)/dg,r=b.w*b.h/(k.w*k.h),lim=k.n<3?1.5+dt(k):.9+dt(k)*.5;if(d<lim&&r>.3&&r<3.3)c.push([d+Math.abs(Math.log(r))*.3-b.s*.2,b,k])}c.sort((a,b)=>a[0]-b[0]);const ub=new Set,uk=new Set;for(const[,b,k]of c)if(!ub.has(b)&&!uk.has(k)){ub.add(b);uk.add(k);upd(k,b)}return[L.filter(b=>!ub.has(b)),K.filter(k=>!uk.has(k))]};
  const upd=(k,b)=>{const[x,y]=cen(b),d=Math.max(.05,t-k.t),a=k.n<2?1:.45;k.vx+=a*((x-k.cx)/d-k.vx);k.vy+=a*((y-k.cy)/d-k.vy);if(k.n>3&&Math.hypot(k.vx,k.vy)>k.w*.3){const f=F[cell(x,y)]||(F[cell(x,y)]=[k.vx,k.vy]);f[0]+=.2*(k.vx-f[0]);f[1]+=.2*(k.vy-f[1])}k.cx=x;k.cy=y;k.w+=.5*(b.w-k.w);k.h+=.5*(b.h-k.h);k.b=b;k.t=t;k.n++;k.p.push([t,x,y,b.w,b.h]);k.wm=Math.max(k.wm||0,b.w);k.co[b.c]=(k.co[b.c]||0)+b.s;
@@ -68,7 +69,7 @@ async function frame({id,t,bmp}){const T0=performance.now(),W=bmp.displayWidth||
 const end=(S,k)=>{const a=k.p[0],b=k.p.at(-1);if(S.gate&&!k.hit)late(S,k,true);if(k.n>=4&&Math.hypot(b[1]-a[1],b[2]-a[2])>1.2*Math.max(...k.p.map(p=>p[3]))){S.hist.push(k);if(S.hist.length>60)S.hist.shift();S.miss=k.hit?0:(S.miss||0)+1;if(S.gate&&S.miss>7){S.hist=S.hist.slice(-8);S.gate=0;S.miss=0}}S.old.push(k)};
 // The counting line sits where the most vehicles were followed without a break, and as near the camera as possible
 function learn(S,t,id){const M=[...S.hist,...S.tr.filter(k=>k.n>=4&&!S.hist.includes(k)&&Math.hypot(k.cx-k.p[0][1],k.cy-k.p[0][2])>1.2*k.w)];if(!S.t0)S.t0=t;if(S.gate)S.gt=t;if(M.length<(S.gate?S.gate.of+2:t-S.t0>40?2:6))return;let best=0;
- for(const ax of[2,1]){const N=ax==2?S.H:S.W;for(let q=.12;q<.93;q+=.03){const g=q*N;let n=0,sz=0;for(const k of M){const v=k.p.map(p=>p[ax]),lo=Math.min(...v),hi=Math.max(...v);if(lo<g-N*.05&&hi>g+N*.05){n++;let b=1e9,w=0;for(const p of k.p){const d=Math.abs(p[ax]-g);if(d<b){b=d;w=p[3]}}sz+=w}}if(n<2)continue;sz/=n;const sc=n*Math.min(1,sz/(S.W*.08))**.5;if(S.gate&&S.gate.ax==ax&&Math.abs(S.gate.g-g)<1)S.gate.sc=sc,S.gate.n=n,S.gate.of=M.length;if(!best||sc>best.sc)best={ax,g,sc,n,of:M.length}}}
+ for(const ax of[2,1]){const N=ax==2?S.H:S.W;for(let q=.12;q<.93;q+=.03){const g=q*N;let n=0,sz=0;for(const k of M){const v=k.p.map(p=>p[ax]),lo=Math.min(...v),hi=Math.max(...v);if(lo<g-N*.05&&hi>g+N*.05){n++;let b=1e9,w=0;for(const p of k.p){const d=Math.abs(p[ax]-g);if(d<b){b=d;w=p[3]}}sz+=w}}if(n<2)continue;sz/=n;const sc=n*Math.min(1,sz/(S.roi.w*.08))**.5;if(S.gate&&S.gate.ax==ax&&Math.abs(S.gate.g-g)<1)S.gate.sc=sc,S.gate.n=n,S.gate.of=M.length;if(!best||sc>best.sc)best={ax,g,sc,n,of:M.length}}}
  if(!best)return;S.gt=t;const o=S.gate;if(o&&(best.sc<o.sc*1.15||best.ax==o.ax&&Math.abs(best.g-o.g)<.05*S.H))return;S.gate=best;postMessage({gate:{id,...best}});for(const k of new Set([...M,...S.old,...S.tr]))cross(S,k,id,1)}
 function cross(S,k,id,all){if(k.hit||k.n<3)return;const{ax,g}=S.gate,p=k.p,N=ax==2?S.H:S.W,m=N*.012;let side=0,first=0;for(const q of p){const s=q[ax]>g+m?1:q[ax]<g-m?-1:0;if(!s)continue;if(!first)first=s;side=s;if(s!=first){const lat=q[3-ax],d=s;
   // the same vehicle can't cross twice in the same lane within a moment, and a trailer goes with its truck
