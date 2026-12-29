@@ -1,23 +1,23 @@
 {
  "lifts": {
-  "at": "2026-12-29T12:49-08:00",
-  "open": 18,
+  "at": "2026-12-29T13:49-08:00",
+  "open": 15,
   "of": 27,
-  "note": "Six more are on hold, the Gondola among them, one is scheduled to open and 2 are closed. Heavenly's own total of 24 open appears to count the ones on hold. Lifts run 9 AM to 4 PM."
+  "note": "Dipper is on hold, one is scheduled to open and 10 are closed, the Gondola, Sky, Comet and Tamarack among them. Heavenly's own total of 16 open appears to count the one on hold. Lifts run 9 AM to 4 PM."
  },
  "posts": {
-  "at": "2026-12-29T12:49-08:00",
+  "at": "2026-12-29T13:49-08:00",
   "items": [
    {
     "who": "Caltrans District 3",
-    "when": "Tue Dec 29, about 11:52 AM",
-    "text": "If you insist on driving through the Sierra in this storm, have chains available and ready. If not, you'll be turned around.",
+    "when": "Tue Dec 29, about 1:43 PM",
+    "text": "As of 1:30 PM, big rigs are held on I-80 at Applegate eastbound and at the state line westbound, and on SR-20 at Nevada Street, because of spinouts.",
     "url": "https://x.com/CaltransDist3"
    },
    {
     "who": "Caltrans District 3",
-    "when": "Tue Dec 29, about 11:37 AM",
-    "text": "The ramp between eastbound US-50 and southbound I-5 in Sacramento is all clear.",
+    "when": "Tue Dec 29, about 11:52 AM",
+    "text": "If you insist on driving through the Sierra in this storm, have chains available and ready. If not, you'll be turned around.",
     "url": "https://x.com/CaltransDist3"
    },
    {
