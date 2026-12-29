@@ -2,18 +2,18 @@
 // It reads each camera's video from Caltrans itself, so it goes on while the page is in the background.
 {const{T,ph,E}=self.TC,$=i=>document.getElementById(i),HOUR=36e5,KEY="tahoe-count",B=new URL("count/",location.href).href,NAMES={car:"Cars, SUVs and vans",pickup:"Pickups",truck:"Big trucks and buses"};
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}T.forEach((q,i)=>q.cr=i<4?1:0);for(const q of T){const s=S[q.c.id]||(S[q.c.id]={n:[],w:{}});q.cn=s;}
-let on=false,ready=false,lock=0,err="",W=[],only="",turns=false,picked=0,free=0;const TURN=self.TC.turn||18e4,ONK="tahoe-count-on",flag=v=>{try{v?localStorage.setItem(ONK,"1"):localStorage.removeItem(ONK)}catch(e){}};
+let on=false,ready=false,lock=0,err="",W=[],only="",turns=false,picked=0,free=0;/* where cars look small, only the part of the picture with the road is read: left, top, width, height */const ZONES={hwy50atmeyers:[0,.22,.56,.56],hwy50atwrightslake1:[.18,.4,.42,.6],hwy50atwrightslake2:[.36,.3,.62,.7]};const TURN=self.TC.turn||18e4,ONK="tahoe-count-on",flag=v=>{try{v?localStorage.setItem(ONK,"1"):localStorage.removeItem(ONK)}catch(e){}};
 const trim=()=>{const n=Date.now();for(const q of T){q.cn.n=q.cn.n.filter(e=>n-e[0]<HOUR);for(const m in q.cn.w)if(n-m*6e4>HOUR)delete q.cn.w[m]}};
 const read=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");for(const q of T)if(x[q.c.id])q.cn=S[q.c.id]=x[q.c.id]}catch(e){}};
 const save=()=>{if(!on)return;trim();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const mins=q=>Math.min(60,Object.values(q.cn.w).reduce((a,b)=>a+b,0)/60),of=i=>T.find(q=>q.c.id==i);
 // Each helper is one worker. The first uses the graphics chip where that works. A laptop gets up to three more, one processor core each
-const helper=()=>{const h={w:new Worker(B+"count-worker.js?v=4"),ready:false,ms:0,sent:""},w=h.w;W.push(h);w.onerror=()=>{if(ready){W=W.filter(x=>x!=h);w.terminate();for(const q of T)if(q.ci==h)q.ci=0;return}err="The counter could not start in this browser.";stop();show()};
+const helper=()=>{const h={w:new Worker(B+"count-worker.js?v=5"),ready:false,ms:0,sent:""},w=h.w;W.push(h);w.onerror=()=>{if(ready){W=W.filter(x=>x!=h);w.terminate();for(const q of T)if(q.ci==h)q.ci=0;return}err="The counter could not start in this browser.";stop();show()};
  w.onmessage=e=>{const m=e.data;if(m.ready){h.ready=true;h.ms=m.ms*1.15;if(!ready&&!ph())for(let i=Math.min(4,(navigator.hardwareConcurrency||2)>>1);i>1;i--)helper();ready=true;pick();show()}if(m.err&&!h.ready)w.onerror();
   if(m.done)h.ms=h.ms*.97+m.ms*.03;if(m.w){const q=of(m.w.id),k=Math.floor(Date.now()/6e4);q.cn.w[k]=(q.cn.w[k]||0)+m.w.s;q.cn.t=m.w.t;q.got=Date.now()}
   if(m.n){of(m.n.id).cn.n.push([Date.now(),m.n.kind]);show()}
   if(m.nodec){err="This browser can't read the cameras' video for counting. An up-to-date Chrome or Safari can.";stop();show()}if(m.down){const q=of(m.down);if(q.ci==h){q.dn=Date.now();q.ci=0;pick()}}if(Date.now()-picked>5e3){pick();save()}};
- w.postMessage({go:{base:B,gpu:!ph()&&!ready}})};
+ w.postMessage({zones:ZONES});w.postMessage({go:{base:B,gpu:!ph()&&!ready}})};
 const pick=()=>{ // which cameras this device can keep up with, at five looks a second each
  if(!on)return;const n=picked=Date.now(),live=T.filter(q=>only?q.c.id==only:!(n-q.dn<12e4)&&(!ph()||q.want));for(const q of T)if(!live.includes(q))q.ci=0;
  // more cameras than this device can follow: they take turns, three minutes each
