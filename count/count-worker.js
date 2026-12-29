@@ -2,12 +2,12 @@
 // in:  {go:{ort,wasm:{mjs,wasm},det,cls,gpu}} once, then {cams:[{id,u}]} to follow broadcasts, or {f:{id,t,bmp}} per frame, {reset:id}
 // out: {ready}, {done:id,ms}, {w:{id,s}} seconds watched, {down:id}, {nodec:id}, {n:{id,t,kind,p,dir,crop?}}, {gate:{id,...}}
 // zones: the part of the picture to look at for cameras where the cars are small, as shares of its width and height
-const zones={};let D,CPU,C,HEAD,SZ=416,dbg=0;const cams={};
+const zones={},ways={};let D,CPU,C,HEAD,SZ=416,dbg=0;const cams={};
 const cv=new OffscreenCanvas(SZ,SZ),cx=cv.getContext("2d",{willReadFrequently:true}),c2=new OffscreenCanvas(224,224),x2=c2.getContext("2d",{willReadFrequently:true});
 const V=[2,5,7]; // car, bus, truck in the detector's list
 // one thing at a time: a graphics chip freezes when two pictures are sent to it at once
 let line=Promise.resolve();const inLine=f=>{const p=line.then(f);line=p.catch(()=>{});return p};
-self.onmessage=e=>{const m=e.data;if(m.zones)Object.assign(zones,m.zones);if(m.cams){FPS=m.fps||FPS;return follow(m.cams)}inLine(async()=>{if(m.go)await init(m.go);else if(m.reset)delete cams[m.reset];else if(m.f)await frame(m.f)}).catch(x=>postMessage({err:String(x&&x.message||x),id:m.f&&m.f.id}))};
+self.onmessage=e=>{const m=e.data;if(m.zones)Object.assign(zones,m.zones);if(m.ways)Object.assign(ways,m.ways);if(m.cams){FPS=m.fps||FPS;return follow(m.cams)}inLine(async()=>{if(m.go)await init(m.go);else if(m.reset)delete cams[m.reset];else if(m.f)await frame(m.f)}).catch(x=>postMessage({err:String(x&&x.message||x),id:m.f&&m.f.id}))};
 const rest=ms=>new Promise(r=>setTimeout(r,ms)),soon=(p,ms)=>Promise.race([p,rest(ms).then(()=>{throw Error("too slow")})]);
 
 /* The feed. Reads each camera's video straight from Caltrans, so counting goes on while the page is in the background */
@@ -65,9 +65,11 @@ async function frame({id,t,bmp}){const T0=performance.now(),W=bmp.displayWidth||
  S.tr=S.tr.filter(k=>{const still=k.n>8&&Math.hypot(k.vx,k.vy)<k.w*.15;if(dt(k)<(still?12:1.6))return true;end(S,k);return false});
  if(S.gate)for(const k of S.tr)if(k.t==t)cross(S,k,id);
  if(!S.gate||t-S.gt>25)learn(S,t,id);
- for(const k of[...S.tr,...S.old])if(k.hit&&!k.told&&(t-k.hit>1.5||!S.tr.includes(k))){k.told=1;const r=await kind(k,S);postMessage({n:{id,t:k.hit,...r,dir:k.dir,track:k.i,crop:dbg?k.crop.transferToImageBitmap():0}})}S.old=S.old.filter(k=>!k.told&&k.hit);
+ for(const k of[...S.tr,...S.old])if(k.hit&&!k.told&&(t-k.hit>1.5||!S.tr.includes(k))){k.told=1;const up=uphill(k,ways[id]);if(!up&&!dbg)continue;const r=await kind(k,S);postMessage({n:{id,t:k.hit,...r,up,dir:k.dir,track:k.i,crop:dbg?k.crop.transferToImageBitmap():0}})}S.old=S.old.filter(k=>!k.told&&k.hit);
  const boxes=dbg?S.tr.map(k=>[k.i,k.b.x,k.b.y,k.b.w,k.b.h,k.t==t,!!k.hit]):0;bmp.close();postMessage({done:id,t,ms:performance.now()-T0,boxes})}
 const end=(S,k)=>{const a=k.p[0],b=k.p.at(-1);if(S.gate&&!k.hit)late(S,k,true);if(k.n>=4&&Math.hypot(b[1]-a[1],b[2]-a[2])>1.2*Math.max(...k.p.map(p=>p[3]))){S.hist.push(k);if(S.hist.length>60)S.hist.shift();S.miss=k.hit?0:(S.miss||0)+1;if(S.gate&&S.miss>7){S.hist=S.hist.slice(-8);S.gate=0;S.miss=0}}S.old.push(k)};
+// ways: which way toward Tahoe is in each camera's picture (right, down), and how closely a vehicle's path must follow it
+const uphill=(k,w)=>{if(!w)return true;const a=k.p[0],b=k.p.at(-1),x=b[1]-a[1],y=b[2]-a[2];return(x*w[0]+y*w[1])/(Math.hypot(x,y)*Math.hypot(w[0],w[1])||1)>(w[2]||0)};
 // The counting line sits where the most vehicles were followed without a break, and as near the camera as possible
 function learn(S,t,id){const M=[...S.hist,...S.tr.filter(k=>k.n>=4&&!S.hist.includes(k)&&Math.hypot(k.cx-k.p[0][1],k.cy-k.p[0][2])>1.2*k.w)];if(!S.t0)S.t0=t;if(S.gate)S.gt=t;if(M.length<(S.gate?S.gate.of+2:t-S.t0>40?2:6))return;let best=0;
  for(const ax of[2,1]){const N=ax==2?S.H:S.W;for(let q=.12;q<.93;q+=.03){const g=q*N;let n=0,sz=0;for(const k of M){const v=k.p.map(p=>p[ax]),lo=Math.min(...v),hi=Math.max(...v);if(lo<g-N*.05&&hi>g+N*.05){n++;let b=1e9,w=0;for(const p of k.p){const d=Math.abs(p[ax]-g);if(d<b){b=d;w=p[3]}}sz+=w}}if(n<2)continue;sz/=n;const sc=n*Math.min(1,sz/(S.roi.w*.08))**.5;if(S.gate&&S.gate.ax==ax&&Math.abs(S.gate.g-g)<1)S.gate.sc=sc,S.gate.n=n,S.gate.of=M.length;if(!best||sc>best.sc)best={ax,g,sc,n,of:M.length}}}
