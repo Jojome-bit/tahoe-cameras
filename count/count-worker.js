@@ -1,0 +1,51 @@
+// Counts vehicles in camera frames, on the viewer's own device. Nothing leaves the browser.
+// in:  {go:{ort,wasm:{mjs,wasm},det,cls,gpu}} once, then {f:{id,t,bmp}} per frame, {reset:id}
+// out: {ready}, {done:id,ms}, {n:{id,t,kind,p,dir,crop?}}, {gate:{id,...}}
+let D,C,HEAD,SZ=416,dbg=0;const cams={};
+const cv=new OffscreenCanvas(SZ,SZ),cx=cv.getContext("2d",{willReadFrequently:true}),c2=new OffscreenCanvas(224,224),x2=c2.getContext("2d",{willReadFrequently:true});
+const V=[2,5,7]; // car, bus, truck in the detector's list
+self.onmessage=async e=>{const m=e.data;try{if(m.go)await init(m.go);else if(m.reset)delete cams[m.reset];else if(m.f)await frame(m.f)}catch(x){postMessage({err:String(x&&x.message||x),id:m.f&&m.f.id})}};
+async function init(o){dbg=o.dbg;const B=o.base||"";let how="cpu",gpu=0;if(o.gpu&&self.navigator&&navigator.gpu)try{gpu=await navigator.gpu.requestAdapter()}catch(x){}
+ if(!self.ort)importScripts(B+(gpu?"ort.webgpu.min.js":"ort.wasm.min.js"));if(o.wasm)ort.env.wasm.wasmPaths=o.wasm;else ort.env.wasm.wasmPaths=B;ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||1):1;ort.env.logLevel="error";
+ const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+" "+r.status);return new Uint8Array(await r.arrayBuffer())},mk=(b,p)=>ort.InferenceSession.create(b,{executionProviders:p,logSeverityLevel:3}),d=await get(o.det||B+"yolox_nano.onnx");
+ // the graphics chip is used only when it gives the same answer as the processor
+ const cpu=await mk(d,["wasm"]),im=new Float32Array(3*SZ*SZ).map((_,i)=>(i*7919%SZ+i/SZ|0)%256),go=async s=>(await s.run({[s.inputNames[0]]:new ort.Tensor("float32",im,[1,3,SZ,SZ])}))[s.outputNames[0]].data,time=async s=>{await go(s);const t=performance.now();for(let i=0;i<3;i++)await go(s);return(performance.now()-t)/3};D=cpu;let ms=await time(cpu);
+ if(gpu)try{const g=await mk(d,["webgpu"]),x=await go(cpu),y=await go(g);let m=0;for(let i=0;i<x.length;i++)m=Math.max(m,Math.abs(x[i]-y[i]));const t=await time(g);if(m<.05&&t<ms){D=g;ms=t;how="gpu"}else g.release()}catch(x){}
+ HEAD=await(await fetch(B+"types.json")).json().catch(()=>0);if(HEAD)C=await mk(await get(o.cls||B+"el4f.onnx"),["wasm"]);postMessage({ready:how,ms})}
+const G=(()=>{const g=[];for(const s of[8,16,32])for(let y=0;y<SZ/s;y++)for(let x=0;x<SZ/s;x++)g.push([x,y,s]);return g})();
+const iou=(a,b,m)=>{const w=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),h=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);if(w<=0||h<=0)return 0;const i=w*h;return i/(m?Math.min(a.w*a.h,b.w*b.h):a.w*a.h+b.w*b.h-i)};
+async function detect(b,r){ // r: the part of the picture to look at, in picture pixels
+ const k=Math.min(SZ/r.w,SZ/r.h);cx.fillStyle="#727272";cx.fillRect(0,0,SZ,SZ);cx.drawImage(b,r.x,r.y,r.w,r.h,0,0,r.w*k,r.h*k);const p=cx.getImageData(0,0,SZ,SZ).data,n=SZ*SZ,f=new Float32Array(3*n);for(let i=0;i<n;i++){f[i]=p[4*i+2];f[n+i]=p[4*i+1];f[2*n+i]=p[4*i]}
+ const o=await D.run({[D.inputNames[0]]:new ort.Tensor("float32",f,[1,3,SZ,SZ])}),y=o[D.outputNames[0]].data,q=[];
+ for(let i=0;i<G.length;i++){const j=i*85,ob=y[j+4];if(ob<.1)continue;let s=0,c=0;for(const v of V){const z=ob*y[j+5+v];if(z>s){s=z;c=v}}if(s<.12)continue;const[gx,gy,st]=G[i],w=Math.exp(y[j+2])*st/k,h=Math.exp(y[j+3])*st/k;q.push({x:(y[j]+gx)*st/k-w/2+r.x,y:(y[j+1]+gy)*st/k-h/2+r.y,w,h,s,c})}
+ q.sort((a,b)=>b.s-a.s);const z=[];for(const a of q)if(!z.some(b=>iou(a,b)>.45||iou(a,b,1)>.75))z.push(a);return z}
+async function frame({id,t,bmp}){const T0=performance.now(),W=bmp.width,H=bmp.height;let S=cams[id];if(!S||S.W!=W)S=cams[id]={W,H,tr:[],old:[],hist:[],gate:0,n:0,seq:0,last:t,roi:{x:0,y:0,w:W,h:H},got:[]};
+ if(t<S.last||t-S.last>6){S.tr=[];S.old=[];S.got=[];S.gt=t}S.last=t;
+ const B=(await detect(bmp,S.roi)).filter(b=>b.w>W*.02&&b.w<W*.8&&b.h<H*.85),cen=b=>[b.x+b.w/2,b.y+b.h/2],dt=k=>t-k.t;
+ for(const k of S.tr){const d=dt(k),f=Math.min(d,1.2);k.px=k.cx+k.vx*f;k.py=k.cy+k.vy*f}
+ const cell=(x,y)=>Math.min(11,x/W*12|0)+12*Math.min(8,y/H*9|0),F=S.flow||(S.flow={});const pair=(L,K)=>{const c=[];for(const b of L)for(const k of K){const[bx,by]=cen(b),dg=Math.hypot(k.w,k.h),d=Math.min(Math.hypot(bx-k.px,by-k.py),k.n<3&&k.fl?Math.hypot(bx-k.cx-k.fl[0]*dt(k),by-k.cy-k.fl[1]*dt(k))*1.05:1e9)/dg,r=b.w*b.h/(k.w*k.h),lim=k.n<3?1.5+dt(k):.9+dt(k)*.5;if(d<lim&&r>.3&&r<3.3)c.push([d+Math.abs(Math.log(r))*.3-b.s*.2,b,k])}c.sort((a,b)=>a[0]-b[0]);const ub=new Set,uk=new Set;for(const[,b,k]of c)if(!ub.has(b)&&!uk.has(k)){ub.add(b);uk.add(k);upd(k,b)}return[L.filter(b=>!ub.has(b)),K.filter(k=>!uk.has(k))]};
+ const upd=(k,b)=>{const[x,y]=cen(b),d=Math.max(.05,t-k.t),a=k.n<2?1:.45;k.vx+=a*((x-k.cx)/d-k.vx);k.vy+=a*((y-k.cy)/d-k.vy);if(k.n>3&&Math.hypot(k.vx,k.vy)>k.w*.3){const f=F[cell(x,y)]||(F[cell(x,y)]=[k.vx,k.vy]);f[0]+=.2*(k.vx-f[0]);f[1]+=.2*(k.vy-f[1])}k.cx=x;k.cy=y;k.w+=.5*(b.w-k.w);k.h+=.5*(b.h-k.h);k.b=b;k.t=t;k.n++;k.p.push([t,x,y,b.w,b.h]);k.wm=Math.max(k.wm||0,b.w);k.co[b.c]=(k.co[b.c]||0)+b.s;
+  const cut=b.x<3||b.y<3||b.x+b.w>W-3||b.y+b.h>H-3,v=b.w*b.h*(cut?.15:1)*(.5+b.s);if(v>k.bv*1.15){k.bv=v;const m=.06*Math.max(b.w,b.h),q=Math.max(b.w,b.h)+2*m,o=k.crop||(k.crop=new OffscreenCanvas(224,224)),z=o.getContext("2d");z.fillStyle="#c8c8c8";z.fillRect(0,0,224,224);const sx=Math.max(0,b.x-m),sy=Math.max(0,b.y-m),sw=Math.min(W,b.x+b.w+m)-sx,sh=Math.min(H,b.y+b.h+m)-sy,s=224/q;z.imageSmoothingQuality="high";z.drawImage(bmp,sx,sy,sw,sh,(224-sw*s)/2,(224-sh*s)/2,sw*s,sh*s);k.cw=b.w}};
+ let[L,K]=pair(B.filter(b=>b.s>.35),S.tr);[,K]=pair(B.filter(b=>b.s<=.35),K);
+ for(const b of L){if(b.s<.4)continue;const[x,y]=cen(b);if(S.tr.some(k=>k.t==t&&iou(k.b,b,1)>.5))continue;const k={i:++S.seq,cx:x,cy:y,vx:0,vy:0,w:b.w,h:b.h,t,n:0,p:[],co:{},bv:0,fl:F[cell(x,y)]};upd(k,b);k.vx=k.vy=0;S.tr.push(k)}
+ // drop the lost ones. A car that stands still may be hidden for longer
+ S.tr=S.tr.filter(k=>{const still=k.n>8&&Math.hypot(k.vx,k.vy)<k.w*.15;if(dt(k)<(still?12:1.6))return true;end(S,k);return false});
+ if(S.gate)for(const k of S.tr)if(k.t==t)cross(S,k,id);
+ if(!S.gate||t-S.gt>25)learn(S,t,id);
+ for(const k of[...S.tr,...S.old])if(k.hit&&!k.told&&(t-k.hit>1.5||!S.tr.includes(k))){k.told=1;const r=await kind(k,S);postMessage({n:{id,t:k.hit,...r,dir:k.dir,track:k.i,crop:dbg?k.crop.transferToImageBitmap():0}})}S.old=S.old.filter(k=>!k.told&&k.hit);
+ const boxes=dbg?S.tr.map(k=>[k.i,k.b.x,k.b.y,k.b.w,k.b.h,k.t==t,!!k.hit]):0;bmp.close();postMessage({done:id,t,ms:performance.now()-T0,boxes})}
+const end=(S,k)=>{const a=k.p[0],b=k.p.at(-1);if(k.n>=4&&Math.hypot(b[1]-a[1],b[2]-a[2])>1.2*Math.max(...k.p.map(p=>p[3]))){S.hist.push(k);if(S.hist.length>60)S.hist.shift();S.miss=k.hit?0:(S.miss||0)+1;if(S.gate&&S.miss>7){S.hist=S.hist.slice(-8);S.gate=0;S.miss=0}}S.old.push(k)};
+// The counting line sits where the most vehicles were followed without a break, and as near the camera as possible
+function learn(S,t,id){const M=[...S.hist,...S.tr.filter(k=>k.n>=4&&!S.hist.includes(k)&&Math.hypot(k.cx-k.p[0][1],k.cy-k.p[0][2])>1.2*k.w)];if(!S.t0)S.t0=t;if(S.gate)S.gt=t;if(M.length<(S.gate?S.gate.of+2:t-S.t0>40?2:6))return;let best=0;
+ for(const ax of[2,1]){const N=ax==2?S.H:S.W;for(let q=.12;q<.93;q+=.03){const g=q*N;let n=0,sz=0;for(const k of M){const v=k.p.map(p=>p[ax]),lo=Math.min(...v),hi=Math.max(...v);if(lo<g-N*.05&&hi>g+N*.05){n++;let b=1e9,w=0;for(const p of k.p){const d=Math.abs(p[ax]-g);if(d<b){b=d;w=p[3]}}sz+=w}}if(n<2)continue;sz/=n;const sc=n*Math.min(1,sz/(S.W*.08))**.5;if(S.gate&&S.gate.ax==ax&&Math.abs(S.gate.g-g)<1)S.gate.sc=sc,S.gate.n=n,S.gate.of=M.length;if(!best||sc>best.sc)best={ax,g,sc,n,of:M.length}}}
+ if(!best)return;S.gt=t;const o=S.gate;if(o&&(best.sc<o.sc*1.15||best.ax==o.ax&&Math.abs(best.g-o.g)<.05*S.H))return;S.gate=best;postMessage({gate:{id,...best}});for(const k of new Set([...M,...S.old,...S.tr]))cross(S,k,id,1)}
+function cross(S,k,id,all){if(k.hit||k.n<3)return;const{ax,g}=S.gate,p=k.p,N=ax==2?S.H:S.W,m=N*.012;let side=0,first=0;for(const q of p){const s=q[ax]>g+m?1:q[ax]<g-m?-1:0;if(!s)continue;if(!first)first=s;side=s;if(s!=first){const lat=q[3-ax],d=s;
+  // the same vehicle can't cross twice in the same lane within a moment, and a trailer goes with its truck
+  if(S.got.some(o=>o.d==d&&Math.abs(o.t-q[0])<.9&&Math.abs(o.lat-lat)<.55*q[3]||o.d==d&&o.k!=k&&hitch(S,o.k,k,q))){k.hit=q[0];k.told=1;return}
+  k.hit=q[0];k.dir=d;S.got.push({t:q[0],d,lat,k});if(S.got.length>30)S.got.shift();if(!S.tr.includes(k)&&!S.old.includes(k))S.old.push(k);return}}}
+// true when one of the two is far longer than usual here and they touch while the second one crosses
+function hitch(S,a,b,q){const w=S.got.map(o=>o.k.wm).sort((x,y)=>x-y),med=w[w.length>>1]||1e9;if(Math.max(a.wm,b.wm)<1.6*med||w.length<5)return false;let n=0;for(const p of a.p){if(Math.abs(p[0]-q[0])>1)continue;const r=b.p.reduce((x,y)=>Math.abs(y[0]-p[0])<Math.abs(x[0]-p[0])?y:x);if(Math.abs(r[0]-p[0])>.15)continue;const B=z=>({x:z[1]-z[3]*.55,y:z[2]-z[4]*.55,w:z[3]*1.1,h:z[4]*1.1});if(iou(B(p),B(r),1)>.08)n++}return n>=2}
+// car (with SUVs and vans), pickup or big truck, from the largest clear picture of the vehicle. The last step was taught with pictures from these cameras
+async function kind(k,S){const co=k.co,big=((co[7]||0)+(co[5]||0))/((co[2]||0)+(co[5]||0)+(co[7]||0)),w=S.got.map(o=>o.k.wm).sort((x,y)=>x-y),rel=k.wm/(w[w.length>>1]||k.wm);let p={car:1,pickup:0,truck:0};
+ if(C){x2.drawImage(k.crop,0,0);const d=x2.getImageData(0,0,224,224).data,f=new Float32Array(224*224*3);for(let i=0;i<224*224;i++)for(let c=0;c<3;c++)f[3*i+c]=(d[4*i+c]-127)/128;const y=(await C.run({[C.inputNames[0]]:new ort.Tensor("float32",f,[1,224,224,3])}))[C.outputNames[0]].data;let z=0;for(const n in HEAD.w){let v=HEAD.b[n];const a=HEAD.w[n];for(let i=0;i<a.length;i++)v+=a[i]*y[i];p[n]=Math.exp(v);z+=p[n]}for(const n in p)p[n]/=z}
+ if(big>.5||rel>1.9&&w.length>8){p.truck+=1.2}else if(rel<1.15&&big<.05)p.truck*=.4;const kind=Object.keys(p).sort((a,b)=>p[b]-p[a])[0];return{kind,p,tr:+big.toFixed(2),cw:Math.round(k.cw),rel:+rel.toFixed(2)}}

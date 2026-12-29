@@ -1,0 +1,4 @@
+The car counter uses these open source parts, unchanged unless noted:
+- YOLOX-Nano by Megvii, Apache License 2.0, https://github.com/Megvii-BaseDetection/YOLOX (yolox_nano.onnx)
+- EfficientNet-Lite4 from the ONNX model zoo, Apache License 2.0, https://github.com/onnx/models (el4f.onnx, last layer removed)
+- ONNX Runtime Web by Microsoft, MIT License, https://github.com/microsoft/onnxruntime (ort*)
