@@ -1,0 +1,43 @@
+{
+ "lifts": {
+  "at": "2026-12-28T23:49-08:00",
+  "open": 0,
+  "of": 27,
+  "note": "The lifts are closed for the night. They run 9 AM to 4 PM."
+ },
+ "posts": {
+  "at": "2026-12-28T23:49-08:00",
+  "items": [
+   {
+    "who": "Caltrans District 3",
+    "when": "Mon Dec 28, about 10:51 PM",
+    "text": "R-2 chain rules on US-50 from Sand Flat to Meyers, SR-267, SR-89 from Bliss Park to Truckee, I-80 eastbound from Alta to Boca and westbound from Truckee to Colfax.",
+    "url": "https://x.com/CaltransDist3"
+   },
+   {
+    "who": "Caltrans District 3",
+    "when": "Mon Dec 28, about 10:07 PM",
+    "text": "As of 10 PM, trucks are held on US-50, eastbound at Sand Flat and westbound at Meyers, because of a stuck big rig.",
+    "url": "https://x.com/CaltransDist3"
+   },
+   {
+    "who": "Caltrans District 3",
+    "when": "Mon Dec 28, about 9:25 PM",
+    "text": "As of 9:15 PM, eastbound I-80 is held at Alta for spinouts. R-2 chain rules on US-50 from Saw Mill to Meyers and on SR-89 from Luther Pass to Christmas Valley.",
+    "url": "https://x.com/CaltransDist3"
+   },
+   {
+    "who": "Caltrans District 3",
+    "when": "Mon Dec 28, about 4:18 PM",
+    "text": "Travel is highly discouraged leading into the New Year.",
+    "url": "https://x.com/CaltransDist3"
+   },
+   {
+    "who": "CHP South Lake Tahoe",
+    "when": "Mon Dec 28, early afternoon",
+    "text": "Crews are working to keep the road open ahead of the storm. Drive cautiously and patiently.",
+    "url": "https://x.com/CHPSouthLake"
+   }
+  ]
+ }
+}
