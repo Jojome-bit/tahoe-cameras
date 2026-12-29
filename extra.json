@@ -1,13 +1,25 @@
 {
  "lifts": {
-  "at": "2026-12-29T09:50-08:00",
-  "open": 13,
+  "at": "2026-12-29T10:49-08:00",
+  "open": 18,
   "of": 27,
-  "note": "Six more are on hold, the Gondola among them, 5 are scheduled to open and 3 are closed. Heavenly's own total of 19 open appears to count the ones on hold. Lifts run 9 AM to 4 PM."
+  "note": "Six more are on hold, the Gondola among them, one is scheduled to open and 2 are closed. Heavenly's own total of 24 open appears to count the ones on hold. Lifts run 9 AM to 4 PM."
  },
  "posts": {
-  "at": "2026-12-29T09:50-08:00",
+  "at": "2026-12-29T10:49-08:00",
   "items": [
+   {
+    "who": "Caltrans District 3",
+    "when": "Tue Dec 29, about 10:40 AM",
+    "text": "A 2-vehicle crash on the ramp from westbound US-50 to southbound I-5 in downtown Sacramento is slowing traffic. No clearing time given.",
+    "url": "https://x.com/CaltransDist3"
+   },
+   {
+    "who": "Caltrans District 3",
+    "when": "Tue Dec 29, about 10:21 AM",
+    "text": "If you haven't left the Bay Area or Sacramento Valley for the Sierra yet, it's too late. Whiteout blizzard conditions are expected through New Year's Day, and staying home is the best choice.",
+    "url": "https://x.com/CaltransDist3"
+   },
    {
     "who": "Caltrans District 3",
     "when": "Mon Dec 28, about 10:51 PM",
@@ -18,18 +30,6 @@
     "who": "Caltrans District 3",
     "when": "Mon Dec 28, about 10:07 PM",
     "text": "As of 10 PM, trucks are held on US-50, eastbound at Sand Flat and westbound at Meyers, because of a stuck big rig.",
-    "url": "https://x.com/CaltransDist3"
-   },
-   {
-    "who": "Caltrans District 3",
-    "when": "Mon Dec 28, about 9:25 PM",
-    "text": "As of 9:15 PM, eastbound I-80 is held at Alta for spinouts. R-2 chain rules on US-50 from Saw Mill to Meyers and on SR-89 from Luther Pass to Christmas Valley.",
-    "url": "https://x.com/CaltransDist3"
-   },
-   {
-    "who": "Caltrans District 3",
-    "when": "Mon Dec 28, about 4:18 PM",
-    "text": "Travel is highly discouraged leading into the New Year.",
     "url": "https://x.com/CaltransDist3"
    },
    {
