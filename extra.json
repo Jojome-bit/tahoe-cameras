@@ -1,13 +1,19 @@
 {
  "lifts": {
-  "at": "2026-12-29T11:49-08:00",
+  "at": "2026-12-29T12:49-08:00",
   "open": 18,
   "of": 27,
   "note": "Six more are on hold, the Gondola among them, one is scheduled to open and 2 are closed. Heavenly's own total of 24 open appears to count the ones on hold. Lifts run 9 AM to 4 PM."
  },
  "posts": {
-  "at": "2026-12-29T11:49-08:00",
+  "at": "2026-12-29T12:49-08:00",
   "items": [
+   {
+    "who": "Caltrans District 3",
+    "when": "Tue Dec 29, about 11:52 AM",
+    "text": "If you insist on driving through the Sierra in this storm, have chains available and ready. If not, you'll be turned around.",
+    "url": "https://x.com/CaltransDist3"
+   },
    {
     "who": "Caltrans District 3",
     "when": "Tue Dec 29, about 11:37 AM",
@@ -24,12 +30,6 @@
     "who": "Caltrans District 3",
     "when": "Mon Dec 28, about 10:51 PM",
     "text": "R-2 chain rules on US-50 from Sand Flat to Meyers, SR-267, SR-89 from Bliss Park to Truckee, I-80 eastbound from Alta to Boca and westbound from Truckee to Colfax.",
-    "url": "https://x.com/CaltransDist3"
-   },
-   {
-    "who": "Caltrans District 3",
-    "when": "Mon Dec 28, about 10:07 PM",
-    "text": "As of 10 PM, trucks are held on US-50, eastbound at Sand Flat and westbound at Meyers, because of a stuck big rig.",
     "url": "https://x.com/CaltransDist3"
    },
    {
