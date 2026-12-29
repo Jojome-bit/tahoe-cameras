@@ -65,7 +65,7 @@ async function frame({id,t,bmp}){const T0=performance.now(),W=bmp.displayWidth||
  if(!S.gate||t-S.gt>25)learn(S,t,id);
  for(const k of[...S.tr,...S.old])if(k.hit&&!k.told&&(t-k.hit>1.5||!S.tr.includes(k))){k.told=1;const r=await kind(k,S);postMessage({n:{id,t:k.hit,...r,dir:k.dir,track:k.i,crop:dbg?k.crop.transferToImageBitmap():0}})}S.old=S.old.filter(k=>!k.told&&k.hit);
  const boxes=dbg?S.tr.map(k=>[k.i,k.b.x,k.b.y,k.b.w,k.b.h,k.t==t,!!k.hit]):0;bmp.close();postMessage({done:id,t,ms:performance.now()-T0,boxes})}
-const end=(S,k)=>{const a=k.p[0],b=k.p.at(-1);if(k.n>=4&&Math.hypot(b[1]-a[1],b[2]-a[2])>1.2*Math.max(...k.p.map(p=>p[3]))){S.hist.push(k);if(S.hist.length>60)S.hist.shift();S.miss=k.hit?0:(S.miss||0)+1;if(S.gate&&S.miss>7){S.hist=S.hist.slice(-8);S.gate=0;S.miss=0}}S.old.push(k)};
+const end=(S,k)=>{const a=k.p[0],b=k.p.at(-1);if(S.gate&&!k.hit)late(S,k,true);if(k.n>=4&&Math.hypot(b[1]-a[1],b[2]-a[2])>1.2*Math.max(...k.p.map(p=>p[3]))){S.hist.push(k);if(S.hist.length>60)S.hist.shift();S.miss=k.hit?0:(S.miss||0)+1;if(S.gate&&S.miss>7){S.hist=S.hist.slice(-8);S.gate=0;S.miss=0}}S.old.push(k)};
 // The counting line sits where the most vehicles were followed without a break, and as near the camera as possible
 function learn(S,t,id){const M=[...S.hist,...S.tr.filter(k=>k.n>=4&&!S.hist.includes(k)&&Math.hypot(k.cx-k.p[0][1],k.cy-k.p[0][2])>1.2*k.w)];if(!S.t0)S.t0=t;if(S.gate)S.gt=t;if(M.length<(S.gate?S.gate.of+2:t-S.t0>40?2:6))return;let best=0;
  for(const ax of[2,1]){const N=ax==2?S.H:S.W;for(let q=.12;q<.93;q+=.03){const g=q*N;let n=0,sz=0;for(const k of M){const v=k.p.map(p=>p[ax]),lo=Math.min(...v),hi=Math.max(...v);if(lo<g-N*.05&&hi>g+N*.05){n++;let b=1e9,w=0;for(const p of k.p){const d=Math.abs(p[ax]-g);if(d<b){b=d;w=p[3]}}sz+=w}}if(n<2)continue;sz/=n;const sc=n*Math.min(1,sz/(S.W*.08))**.5;if(S.gate&&S.gate.ax==ax&&Math.abs(S.gate.g-g)<1)S.gate.sc=sc,S.gate.n=n,S.gate.of=M.length;if(!best||sc>best.sc)best={ax,g,sc,n,of:M.length}}}
@@ -73,7 +73,15 @@ function learn(S,t,id){const M=[...S.hist,...S.tr.filter(k=>k.n>=4&&!S.hist.incl
 function cross(S,k,id,all){if(k.hit||k.n<3)return;const{ax,g}=S.gate,p=k.p,N=ax==2?S.H:S.W,m=N*.012;let side=0,first=0;for(const q of p){const s=q[ax]>g+m?1:q[ax]<g-m?-1:0;if(!s)continue;if(!first)first=s;side=s;if(s!=first){const lat=q[3-ax],d=s;
   // the same vehicle can't cross twice in the same lane within a moment, and a trailer goes with its truck
   if(S.got.some(o=>o.d==d&&Math.abs(o.t-q[0])<.9&&Math.abs(o.lat-lat)<.55*q[3]||o.d==d&&o.k!=k&&hitch(S,o.k,k,q))){k.hit=q[0];k.told=1;return}
-  k.hit=q[0];k.dir=d;S.got.push({t:q[0],d,lat,k});if(S.got.length>30)S.got.shift();if(!S.tr.includes(k)&&!S.old.includes(k))S.old.push(k);return}}}
+  k.hit=q[0];k.dir=d;S.got.push({t:q[0],d,lat,k});if(S.got.length>30)S.got.shift();if(!S.tr.includes(k)&&!S.old.includes(k))S.old.push(k);return}}if(k.n>=5)late(S,k)}
+// A dark or fast vehicle may be noticed only just after the line, or lost just before it. Its own speed tells when it crossed.
+// It counts unless one already counted there could be the same vehicle, seen in two pieces
+function late(S,k,gone){if(k.hit||k.n<4)return;const{ax,g}=S.gate,p=k.p,w=p.map(q=>q[3]).sort((a,b)=>a-b)[p.length>>1],go=(a,b)=>Math.hypot(b[1]-a[1],b[2]-a[2]);if(go(p[0],p.at(-1))<1.1*w)return;
+ const m=Math.min(4,p.length-1);for(const[a,b,e]of gone?[[p[0],p[m],p[0]],[p.at(-1-m),p.at(-1),p.at(-1)]]:[[p[0],p[m],p[0]]]){const T=b[0]-a[0],v=(b[ax]-a[ax])/T,z=(b[3-ax]-a[3-ax])/T;if(T<=0||Math.abs(v)<.25*w)continue;const x=(g-e[ax])/v,first=e==p[0];if(first?x>0||x<-1.1:x<0||x>.9)continue;
+  const t=e[0]+x,d=Math.sign(v),lat=e[3-ax]+z*x;if(S.got.some(o=>o.d==d&&o.k!=k&&Math.abs(o.t-t)<1.6&&Math.abs(o.lat-lat)<.9*w&&!apart(o.k,k)||o.d==d&&o.k!=k&&Math.abs(o.t-t)<.35&&Math.abs(o.lat-lat)<.5*w)){k.hit=t;k.told=1;return}
+  k.hit=t;k.dir=d;S.got.push({t,d,lat,k});if(S.got.length>30)S.got.shift();if(!S.tr.includes(k)&&!S.old.includes(k))S.old.push(k);return}}
+// both seen at the same moments in different places: two vehicles
+function apart(a,b){let n=0;for(const p of a.p)for(const q of b.p)if(Math.abs(p[0]-q[0])<.05&&Math.hypot(p[1]-q[1],p[2]-q[2])>.6*Math.max(p[3],q[3]))n++;return n>=2}
 // true when one of the two is far longer than usual here and they touch while the second one crosses
 function hitch(S,a,b,q){const w=S.got.map(o=>o.k.wm).sort((x,y)=>x-y),med=w[w.length>>1]||1e9;if(Math.max(a.wm,b.wm)<1.6*med||w.length<5)return false;let n=0;for(const p of a.p){if(Math.abs(p[0]-q[0])>1)continue;const r=b.p.reduce((x,y)=>Math.abs(y[0]-p[0])<Math.abs(x[0]-p[0])?y:x);if(Math.abs(r[0]-p[0])>.15)continue;const B=z=>({x:z[1]-z[3]*.55,y:z[2]-z[4]*.55,w:z[3]*1.1,h:z[4]*1.1});if(iou(B(p),B(r),1)>.08)n++}return n>=2}
 // car (with SUVs and vans), pickup or big truck, from the largest clear picture of the vehicle. The last step was taught with pictures from these cameras
