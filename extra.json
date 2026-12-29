@@ -1,13 +1,19 @@
 {
  "lifts": {
-  "at": "2026-12-29T13:49-08:00",
-  "open": 15,
+  "at": "2026-12-29T14:49-08:00",
+  "open": 13,
   "of": 27,
-  "note": "Dipper is on hold, one is scheduled to open and 10 are closed, the Gondola, Sky, Comet and Tamarack among them. Heavenly's own total of 16 open appears to count the one on hold. Lifts run 9 AM to 4 PM."
+  "note": "One lift is scheduled to open and 13 are closed, the Gondola, Sky, Comet, Dipper and Tamarack among them. Lifts run 9 AM to 4 PM."
  },
  "posts": {
-  "at": "2026-12-29T13:49-08:00",
+  "at": "2026-12-29T14:49-08:00",
   "items": [
+   {
+    "who": "CHP South Lake Tahoe",
+    "when": "Tue Dec 29, about 2:39 PM",
+    "text": "Kirkwood ski resort will be closed Wednesday, Dec 30, because of extreme weather and avalanche hazard. (This corrects the date in a post from about 2 PM.)",
+    "url": "https://x.com/CHPSouthLake"
+   },
    {
     "who": "Caltrans District 3",
     "when": "Tue Dec 29, about 1:43 PM",
@@ -24,12 +30,6 @@
     "who": "Caltrans District 3",
     "when": "Tue Dec 29, about 10:21 AM",
     "text": "If you haven't left the Bay Area or Sacramento Valley for the Sierra yet, it's too late. Whiteout blizzard conditions are expected through New Year's Day, and staying home is the best choice.",
-    "url": "https://x.com/CaltransDist3"
-   },
-   {
-    "who": "Caltrans District 3",
-    "when": "Mon Dec 28, about 10:51 PM",
-    "text": "R-2 chain rules on US-50 from Sand Flat to Meyers, SR-267, SR-89 from Bliss Park to Truckee, I-80 eastbound from Alta to Boca and westbound from Truckee to Colfax.",
     "url": "https://x.com/CaltransDist3"
    },
    {
