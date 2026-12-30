@@ -2,12 +2,12 @@
 // in:  {go:{ort,wasm:{mjs,wasm},det,cls,gpu}} once, then {cams:[{id,u}]} to follow broadcasts, or {f:{id,t,bmp}} per frame, {reset:id}
 // out: {ready}, {done:id,ms}, {w:{id,s}} seconds watched, {down:id}, {nodec:id}, {n:{id,t,kind,p,dir,crop?}}, {gate:{id,...}}
 // zones: the part of the picture to look at for cameras where the cars are small, as shares of its width and height
-const zones={},ways={};let D,CPU,C,HEAD,SZ=416,dbg=0;const cams={};
+const zones={},ways={},lanes={};let DAY=0,GO=0;/* DAY: 1 or -1 sets day or night by hand, for tests */let D,CPU,C,HEAD,SZ=416,dbg=0;const cams={};
 const cv=new OffscreenCanvas(SZ,SZ),cx=cv.getContext("2d",{willReadFrequently:true}),c2=new OffscreenCanvas(224,224),x2=c2.getContext("2d",{willReadFrequently:true});
 const V=[2,5,7]; // car, bus, truck in the detector's list
 // one thing at a time: a graphics chip freezes when two pictures are sent to it at once
 let line=Promise.resolve();const inLine=f=>{const p=line.then(f);line=p.catch(()=>{});return p};
-self.onmessage=e=>{const m=e.data;if(m.zones)Object.assign(zones,m.zones);if(m.ways)Object.assign(ways,m.ways);if(m.cams){FPS=m.fps||FPS;return follow(m.cams)}inLine(async()=>{if(m.go)await init(m.go);else if(m.reset)delete cams[m.reset];else if(m.f)await frame(m.f)}).catch(x=>postMessage({err:String(x&&x.message||x),id:m.f&&m.f.id}))};
+self.onmessage=e=>{const m=e.data;if(m.zones)Object.assign(zones,m.zones);if(m.ways)Object.assign(ways,m.ways);if(m.lanes)Object.assign(lanes,m.lanes);if(m.day)DAY=m.day;if(m.cams){FPS=m.fps||FPS;return follow(m.cams)}inLine(async()=>{if(m.go){GO=m.go;dbg=GO.dbg;if(dark())postMessage({ready:"lights",ms:7});else await init(GO)}else if(m.reset)delete cams[m.reset];else if(m.f)await frame(m.f)}).catch(x=>postMessage({err:String(x&&x.message||x),id:m.f&&m.f.id}))};
 const rest=ms=>new Promise(r=>setTimeout(r,ms)),soon=(p,ms)=>Promise.race([p,rest(ms).then(()=>{throw Error("too slow")})]);
 
 /* The feed. Reads each camera's video straight from Caltrans, so counting goes on while the page is in the background */
@@ -23,6 +23,33 @@ function feed(c){(async()=>{let seq=-1,ok=Date.now(),list="";while(!c.stop){cons
  await rest(Math.max(500,3e3-(Date.now()-t0)))}
  try{c.dec&&c.dec.close()}catch(x){}for(const f of c.q)f.close();c.q=[]})();return c}
 const get1=async u=>{const r=await soon(fetch(u,{cache:"no-store"}),15e3);if(!r.ok)throw Error(r.status);return r.text()};
+/* Night. From about half an hour after sunset to half an hour before sunrise at Lake Tahoe the shapes of vehicles are gone and only their lights are left */
+const sunUp=n=>{const d=n/864e5-10957.5,g=(357.529+.98560028*d)*Math.PI/180,l=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*Math.PI/180,e=.40909,ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),de=Math.asin(Math.sin(e)*Math.sin(l)),h=(280.46061837+360.98564736629*d-120.0)*Math.PI/180-ra,p=38.95*Math.PI/180;return Math.asin(Math.sin(p)*Math.sin(de)+Math.cos(p)*Math.cos(de)*Math.cos(h))*180/Math.PI};
+const dark=()=>DAY?DAY<0:sunUp(Date.now())<-5;
+// Counts lights that travel up a straightened road strip (S along, U across), at one place on it (gate). A vehicle is a slanted streak in place against time:
+// for each moment and speed the streak through the gate is summed up. Glare, wipers of light and lamps that stand still make no such streak. No neural net.
+// o: g gate and w half length of the streak, both in cells; thr brightness over the background; ok least share of the streak that must be there; v speeds in cells a second; gap seconds between two vehicles
+function laneCounter(S,U,o={}){o={g:S/2,w:22,thr:24,ok:.5,v0:5,v1:80,gap:.9,lane:4,val:.6,rev:.93,...o};const N=S*U,bg=new Float32Array(N),dv=new Float32Array(N).fill(4),HZ=8,LAG=Math.round(HZ*Math.min(6,o.w/o.v0)),V=[];for(let v=o.v0;v<=o.v1;v*=1.16)V.push(v,-v);
+ const j0=Math.max(0,Math.round(o.g-o.w)),j1=Math.min(S-1,Math.round(o.g+o.w)),J=j1-j0+1,LEN=2*LAG+HZ*4,buf=[];let last=-1,first=-1,k0=0;const sc=[],done=[],M=Math.round(HZ*1.6);
+ return{ev:[],step(t,v){if(first<0){first=t;for(let i=0;i<N;i++)bg[i]=v[i]}if(last>=0&&(t-last>3||t<last-1)){buf.length=0;sc.length=0;first=t;k0=0}last=t;
+  const early=t-first<8,rb=early?2:.7,P=new Float32Array(J*U),z=new Float32Array(U);for(let i=0;i<N;i++){const d=v[i]-bg[i],a=Math.abs(d);bg[i]+=Math.max(-rb,Math.min(rb,d*.15));dv[i]+=((a<30?a:0)-dv[i])*.02}
+  for(let j=j0;j<=j1;j++){for(let u=0;u<U;u++){const i=j*U+u;z[u]=Math.max(0,v[i]-bg[i]-2.5*dv[i])}for(let u=0;u<U;u++)P[(j-j0)*U+u]=Math.max(z[u],.8*(u?z[u-1]:0),.8*(u<U-1?z[u+1]:0))}
+  const out=[],want=Math.floor((t-first)*HZ);while(k0<=want){buf.push({P,t:first+k0/HZ});k0++;if(buf.length>LEN)buf.shift();out.push(...this.look())}return out},
+ look(){const n=buf.length-1-LAG-4,none=[];if(n<LAG)return none;const B=new Float32Array(U),C=new Float32Array(U),VV=new Float32Array(U),R=new Float32Array(U),s=new Float32Array(U),b=new Float32Array(U),L1=buf.length-1;
+  for(const v of V){s.fill(0);b.fill(0);let c=0;const wd=Math.max(4,Math.min(12,HZ*6/Math.abs(v)))|0;for(let j=0;j<J;j+=2){const x=n+(j+j0-o.g)/v*HZ,i=Math.floor(x);if(i<0||i>=L1)continue;c++;const f=x-i,p=buf[i].P,q=buf[i+1].P,l=buf[Math.max(0,i-wd)].P,r=buf[Math.min(L1,i+wd)].P;for(let u=0,k=j*U;u<U;u++,k++){const y=p[k]*(1-f)+q[k]*f;if(y<o.thr*.4)continue;const e=y-.5*(l[k]+r[k]);if(e>0){s[u]+=Math.min(1,e/o.thr);b[u]+=e}}}
+   if(c<J*.35)continue;for(let u=0;u<U;u++){const e=s[u]/c;if(v<0){if(e>R[u])R[u]=e;continue}if(e>B[u]+1e-3){B[u]=e;C[u]=b[u]/c;VV[u]=v}}}
+  sc.push({t:buf[n].t,B,C,V:VV,R});if(sc.length>HZ*14)sc.shift();
+  const m=sc.length-1-M;if(m<1)return none;const q=sc[m],out=[];const key=(x,u)=>Math.min(x.B[u],.9)*200+x.C[u];
+  for(let u=0;u<U;u++){if(q.B[u]<o.ok)continue;/* the other way, or a flash that has no direction */let rr=0;for(let a=Math.max(0,m-4);a<=m+4&&a<sc.length;a++)rr=Math.max(rr,sc[a].R[u]);if(rr>q.B[u]*o.rev&&(rr>.98?q.V[u]>45:1))continue;const v=q.V[u],gap=Math.max(o.gap,Math.min(2.5,7/v)),K=key(q,u);let top=1;
+   for(let i=Math.max(0,m-HZ*2);top&&i<sc.length;i++){const x=sc[i],dt=Math.abs(x.t-q.t);if(dt>gap*.6)continue;for(let w=0;w<U;w++){if(i==m&&w==u)continue;const k=key(x,w);if(k<K||k==K&&(i>m||i==m&&w>u))continue;if(Math.abs(w-u)<o.lane){top=0;break}/* another lane: it must be dark in between */let lo=1e9;for(let a=Math.min(u,w)+1;a<Math.max(u,w);a++)lo=Math.min(lo,x.C[a],q.C[a]);if(lo>o.val*Math.min(q.C[u],x.C[w])){top=0;break}}}
+   if(!top)continue;if(done.some(d=>{const dt=q.t-d.t,same=Math.abs(d.u-u)<o.lane;return same&&dt<gap||dt<2.2&&(v<d.v/1.9||v>d.v*1.9)&&K<d.K*1.2||same==false&&dt<.3&&K<d.K*.45}))continue;const e={t:q.t,u,v,s:q.B[u],b:q.C[u],K};done.push(e);if(done.length>12)done.shift();this.ev.push(e);out.push(e)}
+  return out}}}
+// the uphill lane straightened out, 112 steps along the road (even in vehicle lengths) by 9 across, then counted
+const NS=112,NU=9,NW=640,nl={};let nc,nx;
+function lights({id,t,bmp}){const T0=performance.now(),o=lanes[id],W=bmp.displayWidth||bmp.width,H0=bmp.displayHeight||bmp.height,H=Math.round(NW*H0/W);let S=nl[id];if(!S||S.H!=H||Date.now()-S.at>2e4){const p=o.A.map(a=>[a[0]*NW,a[1]*H,a[2]*NW]),len=[0],O=[];for(let i=1;i<p.length;i++)len.push(len[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])/((p[i][2]+p[i-1][2])/2));for(let j=0;j<NS;j++){const s=len.at(-1)*j/(NS-1);let i=1;while(i<p.length-1&&len[i]<s)i++;const u=(s-len[i-1])/(len[i]-len[i-1]),a=p[i-1],b=p[i],m=a.map((v,k)=>v+u*(b[k]-v));for(let q=0;q<NU;q++){const x=Math.round(m[0]+m[2]*(q/(NU-1)-.5)),y=Math.round(m[1]);O.push(x>=1&&y>=1&&x<NW-1&&y<H-1?4*(y*NW+x):-1)}}S=nl[id]={H,O,c:laneCounter(NS,NU,o)}}S.at=Date.now();
+ if(!nc||nc.height!=H){nc=new OffscreenCanvas(NW,H);nx=nc.getContext("2d",{willReadFrequently:true})}nx.drawImage(bmp,0,0,NW,H);bmp.close();const d=nx.getImageData(0,0,NW,H).data,v=new Uint8Array(NS*NU);
+ for(let i=0;i<v.length;i++){const k0=S.O[i];if(k0<0)continue;let a=0;if(o.white){for(const k of[k0,k0+4,k0-4,k0+4*NW,k0-4*NW])a+=.35*d[k]+.5*d[k+1]+.15*d[k+2];v[i]=a/5}else{for(const k of[k0,k0+4,k0-4,k0+4*NW,k0-4*NW])a=Math.max(a,d[k]-(d[k+1]+d[k+2])/2);v[i]=Math.min(255,a*1.5)}}
+ for(const e of S.c.step(t,v))postMessage({n:{id,t:e.t,kind:"car",up:true,night:1}});postMessage({done:id,t,ms:performance.now()-T0,boxes:dbg?[]:0})}
 // takes the pictures out of one piece of the broadcast (MPEG transport stream, H.264)
 function units(c,d){const U=[];let o=0;while(o<d.length&&d[o]!=71)o++;const put=()=>{const p=c.pes;c.pes=0;if(!p||!p.n)return;const b=new Uint8Array(p.n);let k=0;for(const a of p.a){b.set(a,k);k+=a.length}if(b[0]||b[1]||b[2]!=1)return;const h=9+b[8];if(!(b[7]&128))return;const t=(b[9]>>1&7)*2**30+(b[10]<<22|(b[11]>>1)<<15|b[12]<<7|b[13]>>1),v=b.subarray(h);let key=0,sps=0;for(let i=0;i+4<v.length;i++)if(!v[i]&&!v[i+1]&&v[i+2]==1){const y=v[i+3]&31;if(y==7)sps=[v[i+4],v[i+5],v[i+6]];if(y==5)key=1;if(y==1||y==5)break;i+=3}U.push({t:t/9e4,v,key,sps})};
  for(;o+188<=d.length;o+=188){if(d[o]!=71)continue;const st=d[o+1]&64,pid=(d[o+1]&31)<<8|d[o+2],af=d[o+3]>>4&3;let i=o+4;if(af&2)i+=1+d[i];if(!(af&1)||i>=o+188)continue;
@@ -52,7 +79,7 @@ async function detect(b,r){ // r: the part of the picture to look at, in picture
  const o=await D.run({[D.inputNames[0]]:new ort.Tensor("float32",f,[1,3,SZ,SZ])}),y=o[D.outputNames[0]].data,q=[];
  for(let i=0;i<G.length;i++){const j=i*85,ob=y[j+4];if(ob<.1)continue;let s=0,c=0;for(const v of V){const z=ob*y[j+5+v];if(z>s){s=z;c=v}}if(s<.12)continue;const[gx,gy,st]=G[i],w=Math.exp(y[j+2])*st/k,h=Math.exp(y[j+3])*st/k;q.push({x:(y[j]+gx)*st/k-w/2+r.x,y:(y[j+1]+gy)*st/k-h/2+r.y,w,h,s,c})}
  q.sort((a,b)=>b.s-a.s);const z=[];for(const a of q)if(!z.some(b=>iou(a,b)>.45||iou(a,b,1)>.75))z.push(a);return z}
-async function frame({id,t,bmp}){const T0=performance.now(),W=bmp.displayWidth||bmp.width,H=bmp.displayHeight||bmp.height;let S=cams[id];if(!S||S.W!=W)S=cams[id]={W,H,tr:[],old:[],hist:[],gate:0,n:0,seq:0,last:t,roi:(z=>({x:z[0]*W,y:z[1]*H,w:z[2]*W,h:z[3]*H}))(zones[id]||[0,0,1,1]),got:[]};
+async function frame({id,t,bmp}){if(dark()){if(lanes[id])lights({id,t,bmp});else bmp.close();return}if(!D)await init(GO);const T0=performance.now(),W=bmp.displayWidth||bmp.width,H=bmp.displayHeight||bmp.height;let S=cams[id];if(!S||S.W!=W)S=cams[id]={W,H,tr:[],old:[],hist:[],gate:0,n:0,seq:0,last:t,roi:(z=>({x:z[0]*W,y:z[1]*H,w:z[2]*W,h:z[3]*H}))(zones[id]||[0,0,1,1]),got:[]};
  if(t<S.last||t-S.last>6){S.tr=[];S.old=[];S.got=[];S.gt=t}S.last=t;
  const B=(await detect(bmp,S.roi)).filter(b=>b.w>S.roi.w*.025&&b.w<W*.8&&b.h<H*.85),cen=b=>[b.x+b.w/2,b.y+b.h/2],dt=k=>t-k.t;
  for(const k of S.tr){const d=dt(k),f=Math.min(d,1.2);k.px=k.cx+k.vx*f;k.py=k.cy+k.vy*f}
