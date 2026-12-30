@@ -1,12 +1,12 @@
 {
  "lifts": {
-  "at": "2026-12-30T10:49-08:00",
+  "at": "2026-12-30T11:49-08:00",
   "open": 0,
   "of": 27,
-  "note": "All 27 lifts were listed as closed at 10:49 AM. Posted hours are 9 AM to 4 PM."
+  "note": "All 27 lifts were listed as closed at 11:49 AM. Posted hours are 9 AM to 4 PM."
  },
  "posts": {
-  "at": "2026-12-30T10:49-08:00",
+  "at": "2026-12-30T11:49-08:00",
   "items": [
    {
     "who": "Caltrans District 3",
@@ -43,21 +43,21 @@
  "roads": [
   {
    "id": "us50",
-   "at": "2026-12-30T10:48-08:00",
+   "at": "2026-12-30T11:48-08:00",
    "state": "closed",
    "chains": "none",
    "text": "Closed from Pollock Pines to Meyers because of snow. Use another route. No reopening time given."
   },
   {
    "id": "i80",
-   "at": "2026-12-30T10:48-08:00",
+   "at": "2026-12-30T11:48-08:00",
    "state": "open",
    "chains": "R-2",
-   "text": "No closure listed for cars. Chains required except on 4WD with snow tires, eastbound from Cisco to Hirschdale Rd in Truckee and westbound from Truckee to 2.5 miles east of SR-20. Closed to single-drive-axle trucks pulling double trailers."
+   "text": "No closure listed for cars. Chains required except on 4WD with snow tires, eastbound from 2.1 miles east of Baxter to Hirschdale Rd in Truckee and westbound from Truckee to 2.1 miles east of Baxter. Closed to single-drive-axle trucks pulling double trailers."
   },
   {
    "id": "sr88",
-   "at": "2026-12-30T10:48-08:00",
+   "at": "2026-12-30T11:48-08:00",
    "state": "closed",
    "chains": "R-2",
    "text": "Closed at Dew Drop because of snow, and at Carson Spur and Carson Pass for avalanche control. Chains required except on 4WD with snow tires from Dew Drop to Picketts Junction. No reopening time given."
