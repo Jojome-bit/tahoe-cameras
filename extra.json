@@ -1,13 +1,19 @@
 {
  "lifts": {
-  "at": "2026-12-29T23:49-08:00",
+  "at": "2026-12-30T00:49-08:00",
   "open": 0,
   "of": 27,
   "note": "The lifts are closed for the night. They run 9 AM to 4 PM."
  },
  "posts": {
-  "at": "2026-12-29T23:49-08:00",
+  "at": "2026-12-30T00:49-08:00",
   "items": [
+   {
+    "who": "Caltrans District 3",
+    "when": "Wed Dec 30, about 12:44 AM",
+    "text": "As of midnight, US-50 traffic is held eastbound at Echo Summit and westbound at Chiapa Drive because of spinouts, with 1 AM as the estimated reopening. (Caltrans' road page listed that stretch as closed at 12:49 AM.)",
+    "url": "https://x.com/CaltransDist3"
+   },
    {
     "who": "CHP South Lake Tahoe",
     "when": "Tue Dec 29, about 7:13 PM",
@@ -31,12 +37,6 @@
     "when": "Tue Dec 29, about 3:10 PM",
     "text": "As of 2:30 PM, SR-89 is closed to big rigs at the split with SR-49 in Sierra County.",
     "url": "https://x.com/CaltransDist3"
-   },
-   {
-    "who": "CHP South Lake Tahoe",
-    "when": "Tue Dec 29, about 2:39 PM",
-    "text": "Kirkwood ski resort will be closed Wednesday, Dec 30, because of extreme weather and avalanche hazard. (This corrects the date in a post from about 2 PM.)",
-    "url": "https://x.com/CHPSouthLake"
    }
   ]
  }
