@@ -1,17 +1,23 @@
 {
  "lifts": {
-  "at": "2026-12-30T00:49-08:00",
+  "at": "2026-12-30T01:49-08:00",
   "open": 0,
   "of": 27,
   "note": "The lifts are closed for the night. They run 9 AM to 4 PM."
  },
  "posts": {
-  "at": "2026-12-30T00:49-08:00",
+  "at": "2026-12-30T01:49-08:00",
   "items": [
    {
     "who": "Caltrans District 3",
+    "when": "Wed Dec 30, about 1:11 AM",
+    "text": "As of 1 AM, US-50 traffic is still held eastbound at Echo Summit and westbound at Chiapa Drive, with 2 AM as the new estimate. R-2 chain rules on US-50 from Sand Flat to Meyers and on westbound I-80 from the Nevada line to Alta. (Caltrans' road page listed US-50 as closed from east of Kyburz to Meyers at 1:48 AM.)",
+    "url": "https://x.com/CaltransDist3"
+   },
+   {
+    "who": "Caltrans District 3",
     "when": "Wed Dec 30, about 12:44 AM",
-    "text": "As of midnight, US-50 traffic is held eastbound at Echo Summit and westbound at Chiapa Drive because of spinouts, with 1 AM as the estimated reopening. (Caltrans' road page listed that stretch as closed at 12:49 AM.)",
+    "text": "As of midnight, US-50 traffic is held eastbound at Echo Summit and westbound at Chiapa Drive because of spinouts, with 1 AM as the estimated reopening.",
     "url": "https://x.com/CaltransDist3"
    },
    {
@@ -30,12 +36,6 @@
     "who": "Caltrans District 3",
     "when": "Tue Dec 29, about 3:22 PM",
     "text": "Chains are required on every Sierra highway in the Tahoe region, including I-80 between Truckee and Drum and US-50 between Twin Bridges and Meyers. Stay home unless you absolutely have to travel.",
-    "url": "https://x.com/CaltransDist3"
-   },
-   {
-    "who": "Caltrans District 3",
-    "when": "Tue Dec 29, about 3:10 PM",
-    "text": "As of 2:30 PM, SR-89 is closed to big rigs at the split with SR-49 in Sierra County.",
     "url": "https://x.com/CaltransDist3"
    }
   ]
