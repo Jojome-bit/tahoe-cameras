@@ -1,12 +1,12 @@
 {
  "lifts": {
-  "at": "2026-12-29T15:49-08:00",
-  "open": 13,
+  "at": "2026-12-29T16:49-08:00",
+  "open": 0,
   "of": 27,
-  "note": "One lift is scheduled to open and 13 are closed, the Gondola, Sky, Comet, Dipper and Tamarack among them. Lifts run 9 AM to 4 PM."
+  "note": "The lifts are closed for the night. They run 9 AM to 4 PM."
  },
  "posts": {
-  "at": "2026-12-29T15:49-08:00",
+  "at": "2026-12-29T16:49-08:00",
   "items": [
    {
     "who": "CHP South Lake Tahoe",
