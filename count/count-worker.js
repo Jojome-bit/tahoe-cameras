@@ -2,12 +2,12 @@
 // in:  {go:{ort,wasm:{mjs,wasm},det,cls,gpu}} once, then {cams:[{id,u}]} to follow broadcasts, or {f:{id,t,bmp}} per frame, {reset:id}
 // out: {ready}, {done:id,ms}, {w:{id,s}} seconds watched, {down:id}, {nodec:id}, {n:{id,t,kind,p,dir,crop?}}, {gate:{id,...}}
 // zones: the part of the picture to look at for cameras where the cars are small, as shares of its width and height
-const zones={},ways={},lanes={};let DAY=0,GO=0;/* DAY: 1 or -1 sets day or night by hand, for tests */let D,CPU,C,HEAD,SZ=416,dbg=0;const cams={};
+const zones={},ways={},lanes={};let DAY=0,GO=0,INI=0;const warm=()=>INI||(INI=init(GO));/* the daylight model is loaded once, when first needed *//* DAY: 1 or -1 sets day or night by hand, for tests */let D,CPU,C,HEAD,SZ=416,dbg=0;const cams={};
 const cv=new OffscreenCanvas(SZ,SZ),cx=cv.getContext("2d",{willReadFrequently:true}),c2=new OffscreenCanvas(224,224),x2=c2.getContext("2d",{willReadFrequently:true});
 const V=[2,5,7]; // car, bus, truck in the detector's list
 // one thing at a time: a graphics chip freezes when two pictures are sent to it at once
 let line=Promise.resolve();const inLine=f=>{const p=line.then(f);line=p.catch(()=>{});return p};
-self.onmessage=e=>{const m=e.data;if(m.zones)Object.assign(zones,m.zones);if(m.ways)Object.assign(ways,m.ways);if(m.lanes)Object.assign(lanes,m.lanes);if(m.day)DAY=m.day;if(m.cams){FPS=m.fps||FPS;return follow(m.cams)}inLine(async()=>{if(m.go){GO=m.go;dbg=GO.dbg;if(dark())postMessage({ready:"lights",ms:7});else await init(GO)}else if(m.reset)delete cams[m.reset];else if(m.f)await frame(m.f)}).catch(x=>postMessage({err:String(x&&x.message||x),id:m.f&&m.f.id}))};
+self.onmessage=e=>{const m=e.data;if(m.zones)Object.assign(zones,m.zones);if(m.ways)Object.assign(ways,m.ways);if(m.lanes)Object.assign(lanes,m.lanes);if(m.day)DAY=m.day;if(m.cams){FPS=m.fps||FPS;return follow(m.cams)}inLine(async()=>{if(m.go){GO=m.go;dbg=GO.dbg;if(dark())postMessage({ready:"lights",ms:7});else await warm()}else if(m.reset)delete cams[m.reset];else if(m.f)await frame(m.f)}).catch(x=>postMessage({err:String(x&&x.message||x),id:m.f&&m.f.id}))};
 const rest=ms=>new Promise(r=>setTimeout(r,ms)),soon=(p,ms)=>Promise.race([p,rest(ms).then(()=>{throw Error("too slow")})]);
 
 /* The feed. Reads each camera's video straight from Caltrans, so counting goes on while the page is in the background */
@@ -56,7 +56,7 @@ function units(c,d){const U=[];let o=0;while(o<d.length&&d[o]!=71)o++;const put=
   if(pid==0&&st){i+=1+d[i];const e=i+3+((d[i+1]&15)<<8|d[i+2])-4;for(let j=i+8;j<e;j+=4)if(d[j]<<8|d[j+1])c.pmt=(d[j+2]&31)<<8|d[j+3]}
   else if(pid==c.pmt&&st){i+=1+d[i];const e=i+3+((d[i+1]&15)<<8|d[i+2])-4;for(let j=i+12+((d[i+10]&15)<<8|d[i+11]);j<e;j+=5+((d[j+3]&15)<<8|d[j+4]))if(d[j]==27){c.pid=(d[j+1]&31)<<8|d[j+2];break}}
   else if(pid==c.pid&&c.pid){if(st){put();c.pes={a:[],n:0}}if(c.pes){const a=d.subarray(i,o+188);c.pes.a.push(a);c.pes.n+=a.length}}}put();return U}
-async function play(c,d){const eat=async()=>{while(c.q.length){const f=c.q.shift();if(c.stop){f.close();continue}const t=f.timestamp/1e6;try{await inLine(()=>soon(frame({id:c.id,t,bmp:f}),6e3))}catch(x){try{f.close()}catch(y){}if(D!=CPU)D=CPU;else throw x}const dt=t-(c.lt??t);if(dt>0&&dt<6)c.sec=(c.sec||0)+dt;c.lt=t;if(c.sec>=2){postMessage({w:{id:c.id,s:c.sec,t}});c.sec=0}}};
+async function play(c,d){const eat=async()=>{while(c.q.length){const f=c.q.shift();if(c.stop){f.close();continue}const t=f.timestamp/1e6;if(!dark()&&!C)await warm();try{await inLine(()=>soon(frame({id:c.id,t,bmp:f}),6e3))}catch(x){try{f.close()}catch(y){}if(D!=CPU)D=CPU;else throw x}const dt=t-(c.lt??t);if(dt>0&&dt<6)c.sec=(c.sec||0)+dt;c.lt=t;if(c.sec>=2){postMessage({w:{id:c.id,s:c.sec,t}});c.sec=0}}};
  for(const u of units(c,d)){if(c.stop)return;if(c.dec&&c.dec.state=="closed"){c.dec=0;c.bad++}
   if(!c.dec){if(!u.key||!u.sps)continue;c.ls=-1;const codec="avc1."+u.sps.map(x=>x.toString(16).padStart(2,"0")).join(""),z=await VideoDecoder.isConfigSupported({codec});if(!z.supported){const e=Error("video");e.name="NotSupportedError";throw e}
    c.dec=new VideoDecoder({output:f=>{const t=f.timestamp/1e6;if(t>=c.ls&&t-c.ls<1/FPS-.004&&c.ls>=0||c.stop||t<=c.t0&&c.t0-t<120)return f.close();c.ls=t;c.q.push(f);c.bad=0},error:()=>{}});c.dec.configure({codec})}
@@ -79,7 +79,7 @@ async function detect(b,r){ // r: the part of the picture to look at, in picture
  const o=await D.run({[D.inputNames[0]]:new ort.Tensor("float32",f,[1,3,SZ,SZ])}),y=o[D.outputNames[0]].data,q=[];
  for(let i=0;i<G.length;i++){const j=i*85,ob=y[j+4];if(ob<.1)continue;let s=0,c=0;for(const v of V){const z=ob*y[j+5+v];if(z>s){s=z;c=v}}if(s<.12)continue;const[gx,gy,st]=G[i],w=Math.exp(y[j+2])*st/k,h=Math.exp(y[j+3])*st/k;q.push({x:(y[j]+gx)*st/k-w/2+r.x,y:(y[j+1]+gy)*st/k-h/2+r.y,w,h,s,c})}
  q.sort((a,b)=>b.s-a.s);const z=[];for(const a of q)if(!z.some(b=>iou(a,b)>.45||iou(a,b,1)>.75))z.push(a);return z}
-async function frame({id,t,bmp}){if(dark()){if(lanes[id])lights({id,t,bmp});else bmp.close();return}if(!D)await init(GO);const T0=performance.now(),W=bmp.displayWidth||bmp.width,H=bmp.displayHeight||bmp.height;let S=cams[id];if(!S||S.W!=W)S=cams[id]={W,H,tr:[],old:[],hist:[],gate:0,n:0,seq:0,last:t,roi:(z=>({x:z[0]*W,y:z[1]*H,w:z[2]*W,h:z[3]*H}))(zones[id]||[0,0,1,1]),got:[]};
+async function frame({id,t,bmp}){if(dark()){if(lanes[id])lights({id,t,bmp});else bmp.close();return}if(!C)await warm();const T0=performance.now(),W=bmp.displayWidth||bmp.width,H=bmp.displayHeight||bmp.height;let S=cams[id];if(!S||S.W!=W)S=cams[id]={W,H,tr:[],old:[],hist:[],gate:0,n:0,seq:0,last:t,roi:(z=>({x:z[0]*W,y:z[1]*H,w:z[2]*W,h:z[3]*H}))(zones[id]||[0,0,1,1]),got:[]};
  if(t<S.last||t-S.last>6){S.tr=[];S.old=[];S.got=[];S.gt=t}S.last=t;
  const B=(await detect(bmp,S.roi)).filter(b=>b.w>S.roi.w*.025&&b.w<W*.8&&b.h<H*.85),cen=b=>[b.x+b.w/2,b.y+b.h/2],dt=k=>t-k.t;
  for(const k of S.tr){const d=dt(k),f=Math.min(d,1.2);k.px=k.cx+k.vx*f;k.py=k.cy+k.vy*f}
