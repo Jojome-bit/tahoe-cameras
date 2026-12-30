@@ -1,13 +1,19 @@
 {
  "lifts": {
-  "at": "2026-12-30T12:49-08:00",
+  "at": "2026-12-30T13:49-08:00",
   "open": 0,
   "of": 27,
-  "note": "All 27 lifts were listed as closed at 12:49 PM. Posted hours are 9 AM to 4 PM."
+  "note": "All 27 lifts were listed as closed at 1:49 PM. Posted hours are 9 AM to 4 PM."
  },
  "posts": {
-  "at": "2026-12-30T12:49-08:00",
+  "at": "2026-12-30T13:49-08:00",
   "items": [
+   {
+    "who": "Caltrans District 3",
+    "when": "Wed Dec 30, about 12:50 PM",
+    "text": "As of 12:45 PM, eastbound I-80 has chain controls from Drum Forebay to the state line, and the locations keep changing. Don't go into the Sierra unless absolutely necessary.",
+    "url": "https://x.com/CaltransDist3"
+   },
    {
     "who": "Caltrans District 3",
     "when": "Wed Dec 30, about 10:44 AM",
@@ -31,33 +37,27 @@
     "when": "Wed Dec 30, about 4:53 AM",
     "text": "As of 4:30 AM, US-50 is closed between Sly Park and Meyers because of blizzard conditions, zero visibility and unstable snow. No estimated reopening time.",
     "url": "https://x.com/CaltransDist3"
-   },
-   {
-    "who": "CHP South Lake Tahoe",
-    "when": "Tue Dec 29, about 7:13 PM",
-    "text": "SR-88 is closed to all traffic at Carson Pass. Big rigs are being turned around at SR-88 and the state line.",
-    "url": "https://x.com/CHPSouthLake"
    }
   ]
  },
  "roads": [
   {
    "id": "us50",
-   "at": "2026-12-30T12:48-08:00",
+   "at": "2026-12-30T13:48-08:00",
    "state": "closed",
    "chains": "none",
    "text": "Closed from Pollock Pines to Meyers because of snow. Use another route. No reopening time given."
   },
   {
    "id": "i80",
-   "at": "2026-12-30T12:48-08:00",
+   "at": "2026-12-30T13:48-08:00",
    "state": "open",
    "chains": "R-2",
    "text": "No closure listed for cars. Chains required except on 4WD with snow tires, eastbound from 2.1 miles east of Baxter to the Nevada line and westbound from Truckee to 2.1 miles east of Baxter. Closed to single-drive-axle trucks pulling double trailers."
   },
   {
    "id": "sr88",
-   "at": "2026-12-30T12:48-08:00",
+   "at": "2026-12-30T13:48-08:00",
    "state": "closed",
    "chains": "R-2",
    "text": "Closed at Dew Drop because of snow, and at Carson Spur and Carson Pass for avalanche control. Chains required except on 4WD with snow tires from Dew Drop to Picketts Junction. No reopening time given."
