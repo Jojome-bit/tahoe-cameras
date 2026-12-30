@@ -1,18 +1,18 @@
 // Counts lights that travel up a straightened road strip (S along, U across), at one place on it (gate). A vehicle is a slanted streak in place against time:
 // for each moment and speed the streak through the gate is summed up. Glare, wipers of light and lamps that stand still make no such streak. No neural net.
 // o: g gate and w half length of the streak, both in cells; thr brightness over the background; ok least share of the streak that must be there; v speeds in cells a second; gap seconds between two vehicles
-function laneCounter(S,U,o={}){o={g:S/2,w:22,thr:24,ok:.5,v0:5,v1:80,gap:.9,lane:4,val:.6,...o};const N=S*U,bg=new Float32Array(N),dv=new Float32Array(N).fill(4),HZ=8,LAG=Math.round(HZ*Math.min(6,o.w/o.v0)),V=[];for(let v=o.v0;v<=o.v1;v*=1.16)V.push(v);
+function laneCounter(S,U,o={}){o={g:S/2,w:22,thr:24,ok:.5,v0:5,v1:80,gap:.9,lane:4,val:.6,rev:.93,...o};const N=S*U,bg=new Float32Array(N),dv=new Float32Array(N).fill(4),HZ=8,LAG=Math.round(HZ*Math.min(6,o.w/o.v0)),V=[];for(let v=o.v0;v<=o.v1;v*=1.16)V.push(v,-v);
  const j0=Math.max(0,Math.round(o.g-o.w)),j1=Math.min(S-1,Math.round(o.g+o.w)),J=j1-j0+1,LEN=2*LAG+HZ*4,buf=[];let last=-1,first=-1,k0=0;const sc=[],done=[],M=Math.round(HZ*1.6);
  return{ev:[],step(t,v){if(first<0){first=t;for(let i=0;i<N;i++)bg[i]=v[i]}if(last>=0&&(t-last>3||t<last-1)){buf.length=0;sc.length=0;first=t;k0=0}last=t;
   const early=t-first<8,rb=early?2:.7,P=new Float32Array(J*U),z=new Float32Array(U);for(let i=0;i<N;i++){const d=v[i]-bg[i],a=Math.abs(d);bg[i]+=Math.max(-rb,Math.min(rb,d*.15));dv[i]+=((a<30?a:0)-dv[i])*.02}
   for(let j=j0;j<=j1;j++){for(let u=0;u<U;u++){const i=j*U+u;z[u]=Math.max(0,v[i]-bg[i]-2.5*dv[i])}for(let u=0;u<U;u++)P[(j-j0)*U+u]=Math.max(z[u],.8*(u?z[u-1]:0),.8*(u<U-1?z[u+1]:0))}
   const out=[],want=Math.floor((t-first)*HZ);while(k0<=want){buf.push({P,t:first+k0/HZ});k0++;if(buf.length>LEN)buf.shift();out.push(...this.look())}return out},
- look(){const n=buf.length-1-LAG-4,none=[];if(n<LAG)return none;const B=new Float32Array(U),C=new Float32Array(U),VV=new Float32Array(U),s=new Float32Array(U),b=new Float32Array(U),L1=buf.length-1;
-  for(const v of V){s.fill(0);b.fill(0);let c=0;const wd=Math.max(4,Math.min(12,HZ*6/v))|0;for(let j=0;j<J;j+=2){const x=n+(j+j0-o.g)/v*HZ,i=Math.floor(x);if(i<0||i>=L1)continue;c++;const f=x-i,p=buf[i].P,q=buf[i+1].P,l=buf[Math.max(0,i-wd)].P,r=buf[Math.min(L1,i+wd)].P;for(let u=0,k=j*U;u<U;u++,k++){const y=p[k]*(1-f)+q[k]*f;if(y<o.thr*.4)continue;const e=y-.5*(l[k]+r[k]);if(e>0){s[u]+=Math.min(1,e/o.thr);b[u]+=e}}}
-   if(c<J*.35)continue;for(let u=0;u<U;u++){const e=s[u]/c;if(e>B[u]+1e-3){B[u]=e;C[u]=b[u]/c;VV[u]=v}}}
-  sc.push({t:buf[n].t,B,C,V:VV});if(sc.length>HZ*14)sc.shift();
+ look(){const n=buf.length-1-LAG-4,none=[];if(n<LAG)return none;const B=new Float32Array(U),C=new Float32Array(U),VV=new Float32Array(U),R=new Float32Array(U),s=new Float32Array(U),b=new Float32Array(U),L1=buf.length-1;
+  for(const v of V){s.fill(0);b.fill(0);let c=0;const wd=Math.max(4,Math.min(12,HZ*6/Math.abs(v)))|0;for(let j=0;j<J;j+=2){const x=n+(j+j0-o.g)/v*HZ,i=Math.floor(x);if(i<0||i>=L1)continue;c++;const f=x-i,p=buf[i].P,q=buf[i+1].P,l=buf[Math.max(0,i-wd)].P,r=buf[Math.min(L1,i+wd)].P;for(let u=0,k=j*U;u<U;u++,k++){const y=p[k]*(1-f)+q[k]*f;if(y<o.thr*.4)continue;const e=y-.5*(l[k]+r[k]);if(e>0){s[u]+=Math.min(1,e/o.thr);b[u]+=e}}}
+   if(c<J*.35)continue;for(let u=0;u<U;u++){const e=s[u]/c;if(v<0){if(e>R[u])R[u]=e;continue}if(e>B[u]+1e-3){B[u]=e;C[u]=b[u]/c;VV[u]=v}}}
+  sc.push({t:buf[n].t,B,C,V:VV,R});if(sc.length>HZ*14)sc.shift();
   const m=sc.length-1-M;if(m<1)return none;const q=sc[m],out=[];const key=(x,u)=>Math.min(x.B[u],.9)*200+x.C[u];
-  for(let u=0;u<U;u++){if(q.B[u]<o.ok)continue;const v=q.V[u],gap=Math.max(o.gap,Math.min(2.5,7/v)),K=key(q,u);let top=1;
+  for(let u=0;u<U;u++){if(q.B[u]<o.ok)continue;/* the other way, or a flash that has no direction */let rr=0;for(let a=Math.max(0,m-4);a<=m+4&&a<sc.length;a++)rr=Math.max(rr,sc[a].R[u]);if(rr>q.B[u]*o.rev&&(rr>.98?q.V[u]>45:1))continue;const v=q.V[u],gap=Math.max(o.gap,Math.min(2.5,7/v)),K=key(q,u);let top=1;
    for(let i=Math.max(0,m-HZ*2);top&&i<sc.length;i++){const x=sc[i],dt=Math.abs(x.t-q.t);if(dt>gap*.6)continue;for(let w=0;w<U;w++){if(i==m&&w==u)continue;const k=key(x,w);if(k<K||k==K&&(i>m||i==m&&w>u))continue;if(Math.abs(w-u)<o.lane){top=0;break}/* another lane: it must be dark in between */let lo=1e9;for(let a=Math.min(u,w)+1;a<Math.max(u,w);a++)lo=Math.min(lo,x.C[a],q.C[a]);if(lo>o.val*Math.min(q.C[u],x.C[w])){top=0;break}}}
    if(!top)continue;if(done.some(d=>{const dt=q.t-d.t,same=Math.abs(d.u-u)<o.lane;return same&&dt<gap||dt<2.2&&(v<d.v/1.9||v>d.v*1.9)&&K<d.K*1.2||same==false&&dt<.3&&K<d.K*.45}))continue;const e={t:q.t,u,v,s:q.B[u],b:q.C[u],K};done.push(e);if(done.length>12)done.shift();this.ev.push(e);out.push(e)}
   return out}}}
