@@ -1,0 +1,11 @@
+// test page only: shows phone-test.html in a phone-sized frame, with Safari's video path and optional blocked autoplay
+(async()=>{const o=window.OPT||{};let h=await(await fetch(BASE+"phone-test.html")).text();
+const pre=`<base href="https://jojome-bit.github.io/tahoe-cameras/"><script>(()=>{const P=HTMLMediaElement.prototype,play=P.play;window.LOG={rej:0,ok:0};
+if(${!!o.lock}){const free=new WeakSet,load=P.load;P.load=function(){if(navigator.userActivation.isActive&&window.G)free.add(this);return load.call(this)};P.play=function(){if(window.G)free.add(this);if(!free.has(this)){LOG.rej++;return Promise.reject(new DOMException("blocked","NotAllowedError"))}LOG.ok++;return play.call(this)};
+new MutationObserver(()=>document.querySelectorAll("video[autoplay]").forEach(v=>v.removeAttribute("autoplay"))).observe(document,{subtree:true,childList:true});
+for(const n of["click","touchend"])window.addEventListener(n,()=>{window.G=1;setTimeout(()=>window.G=0,0)},true)}
+${o.apple?'Object.defineProperty(navigator,"vendor",{get:()=>"Apple Computer, Inc."});':""}})()<\/script>`;
+h=h.replace("<head>","<head>"+pre).replace('localStorage.getItem("tahoe-count-on")','0');
+document.body.style.margin=0;const f=document.createElement("iframe");f.allow="autoplay; fullscreen";f.style.cssText=`width:${o.w||393}px;height:${o.h||700}px;border:0;display:block`;document.body.innerHTML="";document.body.append(f);f.srcdoc=h;
+const pr=document.createElement("pre");pr.style.cssText="position:fixed;left:396px;top:0;width:180px;font:11px monospace;white-space:pre-wrap;margin:0";document.body.append(pr);
+setInterval(()=>{const d=f.contentDocument;if(!d)return;const v=[...d.querySelectorAll("video")];const pl=e=>v.filter(x=>x.closest(e)&&!x.paused&&x.currentTime>0&&x.style.opacity!=".01");pr.textContent="map videos "+d.querySelectorAll(".pin video").length+"\nmap playing "+pl(".pin").map(x=>x.closest(".pin").innerText.trim()+" "+x.currentTime.toFixed(0)+"s "+x.videoWidth+"x"+x.videoHeight).join("\n  ")+"\nlist playing "+[...d.querySelectorAll(".cam.l")].length+"\npanel "+pl("#info").length+"\ntap note "+!d.getElementById("tapv").hidden+"\nerr "+v.filter(x=>x.error).map(x=>x.error.code)+"\n"+JSON.stringify(f.contentWindow.LOG)},1000)})();
