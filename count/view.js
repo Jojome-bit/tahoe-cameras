@@ -1,0 +1,2 @@
+// shows a page inside the lab at a given size, scaled to fit. The published page by its address, a test copy as a document of its own
+L.view=async(f,w,h,fit=800)=>{out.replaceChildren();const k=Math.min(1,fit/w,870/h),b=el("div",`width:${w*k}px;height:${h*k}px;overflow:hidden`,out),i=el("iframe",`width:${w}px;height:${h}px;border:0;transform:scale(${k});transform-origin:0 0`,b);i.allow="fullscreen;autoplay";if(/^http/.test(f))i.src=f;else{let t=await(await fetch(BASE+f)).text();t=t.replace("<head>",'<head><base href="'+BASE+'">');i.srcdoc=t}return k};
