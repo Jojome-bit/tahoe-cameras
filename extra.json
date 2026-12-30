@@ -1,13 +1,19 @@
 {
  "lifts": {
-  "at": "2026-12-29T18:49-08:00",
+  "at": "2026-12-29T19:48-08:00",
   "open": 0,
   "of": 27,
   "note": "The lifts are closed for the night. They run 9 AM to 4 PM."
  },
  "posts": {
-  "at": "2026-12-29T18:49-08:00",
+  "at": "2026-12-29T19:49-08:00",
   "items": [
+   {
+    "who": "CHP South Lake Tahoe",
+    "when": "Tue Dec 29, about 7:13 PM",
+    "text": "SR-88 is closed to all traffic at Carson Pass. Big rigs are being turned around at SR-88 and the state line.",
+    "url": "https://x.com/CHPSouthLake"
+   },
    {
     "who": "CHP South Lake Tahoe",
     "when": "Tue Dec 29, about 3:27 PM",
@@ -31,12 +37,6 @@
     "when": "Tue Dec 29, about 2:39 PM",
     "text": "Kirkwood ski resort will be closed Wednesday, Dec 30, because of extreme weather and avalanche hazard. (This corrects the date in a post from about 2 PM.)",
     "url": "https://x.com/CHPSouthLake"
-   },
-   {
-    "who": "Caltrans District 3",
-    "when": "Tue Dec 29, about 1:43 PM",
-    "text": "As of 1:30 PM, big rigs are held on I-80 at Applegate eastbound and at the state line westbound, and on SR-20 at Nevada Street, because of spinouts.",
-    "url": "https://x.com/CaltransDist3"
    }
   ]
  }
