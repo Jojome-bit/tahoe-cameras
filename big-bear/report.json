@@ -1,9 +1,9 @@
 {
  "roads": {
-  "at": "2027-01-02T04:08-08:00",
+  "at": "2027-01-02T05:08-08:00",
   "330": {
    "closed": true,
-   "text": "Closed at Highland Ave, due to snow. It closed going up at 9:02 PM Friday, and Caltrans now lists it as closed with no direction given, so don't count on it for the drive home either. Caltrans gives no reopening time. Chains required on every vehicle, no exceptions, from Hwy 18 down to the Upper Passing Lane.",
+   "text": "Closed at Highland Ave, due to snow. It closed going up at 9:02 PM Friday, and Caltrans now lists it as closed with no direction given, so don't count on it for the drive home either. Caltrans gives no reopening time. The part of Hwy 18 above it, through Snow Valley to Big Bear Dam, is closed now too. Chains required on every vehicle, no exceptions, from Hwy 18 down to the Upper Passing Lane.",
    "at": [
     -117.2039,
     34.1295
@@ -11,7 +11,7 @@
   },
   "18f": {
    "closed": true,
-   "text": "Closed at 48th St in San Bernardino, due to flooding. Chains required from Arrowhead Villas Rd through Big Bear.",
+   "text": "Closed at 48th St in San Bernardino, due to flooding. Since about 4:45 AM it is also closed from Arrowhead Villas Rd to Big Bear Dam. Caltrans' road page says flooding, and its post on X says plowing, for an unknown time. Chains required from Arrowhead Villas Rd through Big Bear.",
    "at": [
     -117.2735,
     34.1795
@@ -23,11 +23,11 @@
   },
   "38": {
    "closed": false,
-   "text": "No closure listed by Caltrans. Chains required on every vehicle, no exceptions, from 1 mile east of Forest Falls to Greenway Dr in Big Bear City. The resort's own road page, updated 4:08 AM, lists the same chain rule but still marks 38 as closed, so don't count on it."
+   "text": "No closure listed by Caltrans. Chains required on every vehicle, no exceptions, from 1 mile east of Forest Falls to Greenway Dr in Big Bear City. The resort's own road page, updated 5:05 AM, lists the same chain rule but still marks 38 as closed, so don't count on it."
   },
   "10": {
-   "closed": true,
-   "text": "I-10 is closed at Rancho Ave in Colton, due to flooding. Westbound is also down to 1 lane at Tippecanoe Ave and 2 lanes at Rancho Ave. The I-215 ramps to I-10 westbound in San Bernardino are closed too."
+   "closed": false,
+   "text": "Caltrans no longer lists I-10 as closed in Colton. Westbound is down to 1 lane at Tippecanoe Ave and 2 lanes at Rancho Ave, and the I-215 ramps to I-10 westbound in San Bernardino are still closed, due to flooding."
   },
   "210": {
    "closed": false,
