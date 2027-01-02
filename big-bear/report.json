@@ -1,6 +1,6 @@
 {
  "roads": {
-  "at": "2027-01-02T07:08-08:00",
+  "at": "2027-01-02T08:08-08:00",
   "330": {
    "closed": true,
    "text": "Closed at Highland Ave, due to snow. It closed going up at 9:02 PM Friday, and Caltrans now lists it as closed with no direction given, so don't count on it for the drive home either. Caltrans gives no reopening time. The part of Hwy 18 above it, through Snow Valley to Big Bear Dam, is closed now too. Chains required on every vehicle, no exceptions, from Hwy 18 down to the Upper Passing Lane.",
@@ -19,11 +19,12 @@
   },
   "18b": {
    "closed": false,
-   "text": "No closure listed on the way up from Lucerne Valley. Chains required up to the Mitsubishi cement plant. For the drive home, Hwy 18 westbound is closed in Victorville, from 7th St to I-15, due to flooding. Bear Valley Rd goes around that part, both ways, but Caltrans' page doesn't cover it, so watch for water there. Stay on I-15 to get here: Hwy 18 farther west, in Phelan, is closed, and Caltrans reported Hwy 138 closed at the LA county line on Friday evening."
+   "text": "No closure listed on the way up from Lucerne Valley. Chains required up to the Mitsubishi cement plant. Caltrans still lets four-wheel drive with snow tires go without, while the resort's page, updated 8:05 AM, says every vehicle needs them. Ours need them either way. For the drive home, Hwy 18 westbound is closed in Victorville, from 7th St to I-15, due to flooding. Bear Valley Rd goes around that part, both ways, but Caltrans' page doesn't cover it, so watch for water there. Stay on I-15 to get here: Hwy 18 farther west, in Phelan, is closed, and Caltrans reported Hwy 138 closed at the LA county line on Friday evening."
   },
   "38": {
    "closed": false,
-   "text": "No closure listed by Caltrans. Chains required on every vehicle, no exceptions, from 1 mile east of Forest Falls to Greenway Dr in Big Bear City. The resort's own road page, updated 7:05 AM, lists the same chain rule but still marks 38 as closed, so don't count on it."
+   "split": true,
+   "text": "Caltrans' road page now lists no restrictions on 38, and the resort's page, updated 8:05 AM, marks it open with no chain rule. But Caltrans' live checkpoint list still showed R-3 here at 8:09 AM, last changed Friday evening. Until the two agree, count on chains. Either way, carry them."
   },
   "10": {
    "closed": false,
@@ -39,16 +40,16 @@
   }
  },
  "resort": {
-  "at": "2027-01-01T17:36-08:00",
+  "at": "2027-01-02T08:09-08:00",
   "lifts": "2 of 11",
   "trails": "17 of 31",
-  "depth": "12 to 18 in",
-  "day": "1 in",
-  "season": "15 in",
+  "depth": "30 to 40 in",
+  "day": "12 to 18 in",
+  "season": "32 in",
   "notes": [
-   "Resort message, 2:30 PM Friday: Caltrans has closed Hwy 330 until 8 AM Saturday. Caltrans' own page gives no reopening time.",
-   "Friday's night sessions are canceled. All activities are expected to reopen Saturday.",
-   "The resort expected about another foot of snow Friday night."
+   "At 8:09 AM, chairs 1 and 8 were running for Ikon Pass holders. Chairs 2 and 10 and the MC 1 carpet were expected, and chairs 3 and 9 were delayed.",
+   "The resort says some lifts and trails may open late today while crews clear snow.",
+   "Snow Summit is open until 8:30 PM today."
   ]
  },
  "drive": {
