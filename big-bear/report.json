@@ -1,9 +1,9 @@
 {
  "roads": {
-  "at": "2027-01-01T18:45-08:00",
+  "at": "2027-01-01T19:20-08:00",
   "330": {
    "closed": false,
-   "text": "No closure listed. The flooding closure at I-210, on since 2:23 PM, came off Caltrans' page between 6:14 and 6:29 PM and could return. Chains required from Hwy 18 down to the Upper Passing Lane."
+   "text": "No closure listed by Caltrans. Chains required from Hwy 18 down to the Upper Passing Lane. The resort's own road page, updated 7:17 PM, still shows 330 as closed, so don't count on it."
   },
   "18f": {
    "closed": true,
@@ -15,11 +15,11 @@
   },
   "18b": {
    "closed": false,
-   "text": "No closure listed on this side of Hwy 18. Chains required up to the Mitsubishi cement plant, on the Lucerne Valley side."
+   "text": "No closure listed on this side of Hwy 18. Chains required up to the Mitsubishi cement plant, on the Lucerne Valley side. Caltrans posted R-3 for Hwy 18 at about 7:07 PM without saying which part. Stay on I-15 to get here: Hwy 18 farther west, at Sheep Creek Wash in Phelan, is closed by water and debris."
   },
   "38": {
    "closed": false,
-   "text": "No closure listed. Chains required from 1 mile east of Forest Falls to Greenway Dr in Big Bear City."
+   "text": "No closure listed by Caltrans. Chains required from 1 mile east of Forest Falls to Greenway Dr in Big Bear City. The resort's own road page, updated 7:17 PM, shows 38 as closed, so don't count on it."
   },
   "10": {
    "closed": true,
