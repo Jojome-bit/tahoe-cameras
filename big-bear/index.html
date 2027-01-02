@@ -299,7 +299,7 @@ $("camL").onclick=play;
 /* Caltrans' own page, live */
 const CT=[["18","Hwy 18"],["330","Hwy 330"],["38","Hwy 38"],["15","I-15"],["210","I-210"],["10","I-10"]];let ctq="18";const ct=()=>{$("ct").src=`https://roads.dot.ca.gov/roadscell.php?roadnumber=${ctq}`;for(const b of $("cts").children)b.setAttribute("aria-pressed",b.dataset.q==ctq)};
 $("cts").innerHTML=CT.map(([q,n])=>`<button data-q="${q}">${n}</button>`).join("");$("cts").onclick=e=>{if(e.target.dataset.q){ctq=e.target.dataset.q;ct()}};ct();setInterval(()=>{if(!document.hidden)ct()},3e5);
-new ResizeObserver(()=>{const w=$("ctw").clientWidth,f=Math.min(1,w/490);Object.assign($("ct").style,{width:w/f+"px",height:400/f+"px",transform:`scale(${f})`})}).observe($("ctw"));
+new ResizeObserver(()=>{const w=$("ctw").clientWidth,f=Math.min(1,w/545);Object.assign($("ct").style,{width:w/f+"px",height:400/f+"px",transform:`scale(${f})`})}).observe($("ctw"));
 /* bottom tabs on a phone */
 const tabs=[...$("nav").children],mark=()=>{let k=0;tabs.forEach((a,i)=>{if($(a.hash.slice(1)).getBoundingClientRect().top<innerHeight*.4)k=i});tabs.forEach((a,i)=>a.setAttribute("aria-current",i==k))};addEventListener("scroll",mark,{passive:true});mark();$("nav").addEventListener("click",()=>$("info").classList.remove("open"));
 
