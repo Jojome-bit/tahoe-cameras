@@ -1,9 +1,9 @@
 {
  "roads": {
-  "at": "2027-01-01T23:08-08:00",
+  "at": "2027-01-02T00:08-08:00",
   "330": {
    "closed": true,
-   "text": "Closed going up, at Highland Ave, since 9:02 PM, for snow removal and road clearing. Caltrans gives no reopening time. Chains required from Hwy 18 down to the Upper Passing Lane.",
+   "text": "Closed going up, at Highland Ave, since 9:02 PM Friday, for snow removal and road clearing. Caltrans gives no reopening time. Chains required on every vehicle, no exceptions, from Hwy 18 down to the Upper Passing Lane.",
    "at": [
     -117.2039,
     34.1295
@@ -19,11 +19,11 @@
   },
   "18b": {
    "closed": false,
-   "text": "No closure listed on the way up from Lucerne Valley. Chains required up to the Mitsubishi cement plant. For the drive home, Hwy 18 westbound is closed in Victorville, from 7th St to I-15, due to flooding. Stay on I-15 to get here: Hwy 18 farther west, in Phelan, is closed, and Caltrans reported Hwy 138 closed at the LA county line earlier tonight."
+   "text": "No closure listed on the way up from Lucerne Valley. Chains required up to the Mitsubishi cement plant. For the drive home, Hwy 18 westbound is closed in Victorville, from 7th St to I-15, due to flooding. Stay on I-15 to get here: Hwy 18 farther west, in Phelan, is closed, and Caltrans reported Hwy 138 closed at the LA county line on Friday evening."
   },
   "38": {
    "closed": false,
-   "text": "No closure listed by Caltrans. Chains required from 1 mile east of Forest Falls to Greenway Dr in Big Bear City. The resort's own road page, updated 11:05 PM, still shows 38 as closed, so don't count on it."
+   "text": "No closure listed by Caltrans. Chains required on every vehicle, no exceptions, from 1 mile east of Forest Falls to Greenway Dr in Big Bear City. The resort's own road page, updated 12:05 AM, still shows 38 as closed, so don't count on it."
   },
   "10": {
    "closed": true,
