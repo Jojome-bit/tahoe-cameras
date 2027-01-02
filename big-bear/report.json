@@ -1,9 +1,9 @@
 {
  "roads": {
-  "at": "2027-01-01T19:20-08:00",
+  "at": "2027-01-01T20:09-08:00",
   "330": {
    "closed": false,
-   "text": "No closure listed by Caltrans. Chains required from Hwy 18 down to the Upper Passing Lane. The resort's own road page, updated 7:17 PM, still shows 330 as closed, so don't count on it."
+   "text": "No closure listed by Caltrans. Chains required from Hwy 18 down to the Upper Passing Lane. The resort's own road page, updated 8:05 PM, still shows 330 as closed, so don't count on it."
   },
   "18f": {
    "closed": true,
@@ -15,15 +15,15 @@
   },
   "18b": {
    "closed": false,
-   "text": "No closure listed on this side of Hwy 18. Chains required up to the Mitsubishi cement plant, on the Lucerne Valley side. Caltrans posted R-3 for Hwy 18 at about 7:07 PM without saying which part. Stay on I-15 to get here: Hwy 18 farther west, at Sheep Creek Wash in Phelan, is closed by water and debris."
+   "text": "No closure listed on this side of Hwy 18. Chains required up to the Mitsubishi cement plant, on the Lucerne Valley side. Caltrans posted R-3 for Hwy 18 at about 7:07 PM without saying which part. Stay on I-15 to get here: Hwy 18 farther west, in Phelan, and Hwy 138 at the LA county line are both closed by storm water."
   },
   "38": {
    "closed": false,
-   "text": "No closure listed by Caltrans. Chains required from 1 mile east of Forest Falls to Greenway Dr in Big Bear City. The resort's own road page, updated 7:17 PM, shows 38 as closed, so don't count on it."
+   "text": "No closure listed by Caltrans. Chains required from 1 mile east of Forest Falls to Greenway Dr in Big Bear City. The resort's own road page, updated 8:05 PM, still shows 38 as closed, so don't count on it."
   },
   "10": {
    "closed": true,
-   "text": "I-10 is closed at Rancho Ave in Colton, due to flooding. Westbound is also down to 1 lane at Tippecanoe Ave and 2 lanes at Rancho Ave."
+   "text": "I-10 is closed at Rancho Ave in Colton, due to flooding. Westbound is also down to 1 lane at Tippecanoe Ave and 2 lanes at Rancho Ave. The I-215 ramps to I-10 westbound in San Bernardino are closed too."
   },
   "210": {
    "closed": false,
