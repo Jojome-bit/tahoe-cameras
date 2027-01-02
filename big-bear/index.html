@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14181a">
+<title>Big Bear road check</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f7f6,#14181a);--card:light-dark(#fff,#1d2325);--ink:light-dark(#182022,#eef2f0);--soft:light-dark(#536064,#a9b6b8);--line:light-dark(#d5dcda,#333c3f);--green:light-dark(#00633c,#5fd39d);--red:light-dark(#b3261e,#ff8f85);--amber:light-dark(#8a5a00,#ffc34d);--redf:light-dark(#c62f26,#ff7a6e);--amberf:light-dark(#d98e04,#ffb72e);--gray:light-dark(#7b878a,#8f9c9f);--valley:light-dark(#b9c3c1,#4a5558);--lake:light-dark(#7fb4d3,#2b5f7e)}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:58px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.w{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+/* the message sign over the road: amber letters on black, the page's one loud thing */
+#top{background:#14181a;color:#eef2f0;padding:12px 0 16px}
+#top h1{font-size:16px;font-weight:600;margin:0 0 10px;color:#c9d3d2}
+.led{background:#050605;border:3px solid #3b4447;border-radius:8px;color:#ffb72e;font:700 clamp(17px,5.3vw,30px)/1.3 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;text-align:center;padding:14px 8px;text-shadow:0 0 9px #ff9d0066}
+.led span{display:block}
+#top p{margin:12px 0 0;font-size:16px;color:#dbe3e1}#top .t{color:#a9b6b8;font-size:14px;margin-top:6px}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav .w{display:flex;gap:2px;justify-content:space-between;padding-inline:8px}
+nav a{flex:1;text-align:center;padding:12px 2px;min-height:46px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+a{color:var(--green)}:focus-visible{outline:3px solid #ffb72e;outline-offset:2px}
+section{padding:26px 0 4px}h2{font-size:24px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}h3{font-size:18px;margin:0;line-height:1.25}
+p{margin:8px 0}.t{color:var(--soft);font-size:14px;margin:4px 0 12px}
+.road{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+.road header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tag{flex:none;font-weight:700;font-size:14px;border-radius:5px;padding:3px 8px;border:2px solid;white-space:nowrap}
+.closed .tag{background:#b3261e;border-color:#b3261e;color:#fff}.chains .tag{background:#ffb72e;border-color:#ffb72e;color:#1b1400}.none .tag{color:var(--green)}.ask .tag{color:var(--soft)}
+.road p{font-size:16px}.road .t{margin-bottom:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.b{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--green);border-radius:8px;color:var(--green);font:600 15px system-ui,sans-serif;text-decoration:none;background:none;cursor:pointer}
+.b.f{background:light-dark(#00633c,#0d7a4e);border-color:transparent;color:#fff}
+#map{display:block;width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0 6px}
+#map path{fill:none;stroke-linecap:round;stroke-linejoin:round}#map .v{stroke:var(--valley);stroke-width:5}
+#map .r{stroke:var(--gray);stroke-width:8}#map .r.closed{stroke:var(--redf);stroke-dasharray:3 15}#map .r.chains{stroke:var(--amberf)}#map .r.none{stroke:var(--green)}
+#map text{fill:var(--ink);font:600 19px system-ui,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}#map .s{fill:var(--soft);font-size:17px;font-weight:500}
+#map circle{fill:var(--card);stroke:var(--amberf);stroke-width:3.5}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft);margin:0 0 8px}.key i{display:inline-block;width:20px;height:0;border-top:5px solid;vertical-align:middle;margin-right:6px}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.signs .led{font-size:16px;padding:10px 6px;border-width:2px}.signs p{margin:5px 0 0;font-size:14px;color:var(--soft)}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.cam{background:#000;border-radius:10px;overflow:hidden;position:relative;aspect-ratio:4/3;display:block;width:100%;border:0;padding:0;color:#dbe3e1;font:500 15px system-ui,sans-serif;cursor:pointer}
+.cam img,.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}.cam i{position:absolute;left:8px;bottom:8px;background:#000c;color:#fff;font-style:normal;font-weight:600;font-size:14px;padding:5px 9px;border-radius:5px}
+.cams h3{font-size:16px;margin-top:6px}.cams .t{margin:0}
+.warn{border-left:5px solid var(--amberf);padding:2px 0 2px 12px;margin:12px 0}.warn details{font-size:15px;color:var(--soft)}summary{min-height:36px;padding-top:6px;cursor:pointer;color:var(--green);font-weight:600}
+.hrs{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;font-variant-numeric:tabular-nums}.hrs td,.hrs th{padding:5px 9px;text-align:center;white-space:nowrap;font-size:15px;font-weight:500}.hrs th[scope=row]{text-align:left;padding-left:0;color:var(--soft);position:sticky;left:0;background:var(--bg)}.hrs tr+tr{border-top:1px solid var(--line)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:12px 0}dt{color:var(--soft)}dd{margin:0;font-weight:600}
+ul{padding-left:20px;margin:8px 0}li{margin:5px 0}footer{padding:26px 0 48px;color:var(--soft);font-size:14px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="top"><div class="w">
+<h1>West LA to Snow Summit, Big Bear. Saturday, Jan 2, 2027</h1>
+<div class="led" id="led" role="status"><span>Reading Caltrans</span></div>
+<p id="sub"></p><p class="t" id="upd"></p>
+</div></div>
+<nav><div class="w"><a href="#roads">Roads</a><a href="#cams">Cameras</a><a href="#wx">Weather</a><a href="#lifts">Lifts</a><a href="#tix">Tickets</a></div></nav>
+<div class="w">
+<section id="roads"><h2>Ways up the mountain</h2><p class="t" id="roadT"></p>
+<svg id="map" viewBox="0 0 690 540" role="img" aria-label="Simplified map of the four ways up to Snow Summit, colored by status"></svg>
+<div class="key"><span><i style="border-color:var(--redf);border-top-style:dashed"></i>Closed</span><span><i style="border-color:var(--amberf)"></i>Chains required</span><span><i style="border-color:var(--green)"></i>No rule listed</span><span><i style="border-color:var(--gray)"></i>No rule on this stretch, or not known</span></div>
+<p class="t">Simplified from checkpoint locations. Circles are checkpoints with a chain rule now. Use a maps app to navigate.</p>
+<div id="list"></div>
+<div class="road" id="fwy"></div>
+<h3 style="margin-top:20px">What the chain rules mean</h3>
+<ul><li><b>R-1:</b> chains are required, except on cars and light trucks under 6,000 pounds with snow tires on at least two drive wheels. Those still have to carry chains.</li><li><b>R-2:</b> chains or traction devices are required on all vehicles except four-wheel or all-wheel drive with snow tires on all four wheels. A two-wheel-drive car needs its chains on.</li><li><b>R-3:</b> chains or traction devices are required on all vehicles, no exceptions.</li></ul><p>The speed limit where chains are required is 25 or 30 mph.</p>
+<p>Caltrans by phone: <a href="tel:18004277623">1-800-427-7623</a></p>
+</section>
+<section id="signs"><h2>What the highway signs say</h2><p class="t" id="signT">Reading the signs near San Bernardino.</p><div class="signs" id="signL"></div></section>
+<section id="cams"><h2>Caltrans cameras on the way</h2><p class="t" id="camT"></p><div class="cams" id="camL"></div>
+<p>Hwy 330 and Hwy 38 have no Caltrans cameras on the mountain itself. To see the snow, use the <a href="https://www.bigbearmountainresort.com/webcams/snow-summit">live webcams at Snow Summit</a>.</p></section>
+<section id="wx"><h2>Weather at Snow Summit</h2><p class="t" id="wxT">Reading the National Weather Service.</p><div id="warnL"></div><div id="fcL"></div><h3 style="margin-top:18px" id="hrH" hidden>Hour by hour</h3><div class="hrs" id="hrL" tabindex="0" aria-label="Hourly forecast, scrolls sideways"></div>
+<p><a href="https://forecast.weather.gov/MapClick.php?lat=34.2244&lon=-116.8886">Full forecast at weather.gov</a></p></section>
+<section id="lifts"><h2>Snow and lifts at Snow Summit</h2><p class="t" id="liftT"></p><dl id="liftD"></dl><ul id="liftN"></ul>
+<p><b>Saturday hours:</b> lifts open at 8:30 AM, or 8 AM with an Ikon Pass. Day tickets run until 6 PM.</p>
+<div class="btns"><a class="b f" href="https://www.bigbearmountainresort.com/mountain-information">Live lift report</a><a class="b" href="https://www.bigbearmountainresort.com/webcams/snow-summit">Webcams</a></div></section>
+<section id="tix"><h2>Tickets</h2><p class="t" id="tixT"></p><div id="tixS"></div><dl id="tixD"></dl><p class="t">When only a few are left at a price, the resort puts a red ! on that day in its calendar. After those sell, the price can go up.</p>
+<ul><li>Online tickets are sold up to and including the day, and can sell out.</li><li>Cancel the day before and the resort gives a voucher for the full value. Cancel the same day, or don't show up, and the money is lost.</li><li>The resort gives no refunds when roads, chain rules or travel delays keep you away.</li><li>The buyer has to be there with a government ID and the card used to pay.</li><li>Upper lot parking at Snow Summit is paid and sold online. The remote lots are free.</li></ul>
+<div class="btns"><a class="b f" href="https://book.bigbearmountainresort.com/ecomm/shop/calendar/15365184/en-US/?productcategoryid=117">Live ticket calendar</a><a class="b" href="https://www.bigbearmountainresort.com/ski-and-snowboard/lift-tickets">Ticket rules</a><a class="b" href="https://www.bigbearmountainresort.com/transportation/parking/day">Parking</a></div></section>
+<footer><p>Unofficial page. Closures and chain rules can change at any time, so follow Caltrans, the CHP and the signs on the road.</p><p id="how"></p></footer>
+</div>
+<script>
+const R0={"roads":{"at":"2027-01-01T18:29-08:00","330":{"closed":false,"text":"No closure listed. The flooding closure at I-210, on since 2:23 PM, came off Caltrans' page between 6:14 and 6:29 PM and could return. Chains required from Hwy 18 down to the Upper Passing Lane."},"18f":{"closed":true,"text":"Closed at 48th St in San Bernardino, due to flooding. Chains required from Arrowhead Villas Rd through Big Bear."},"18b":{"closed":false,"text":"No closure listed on this side of Hwy 18. Chains required up to the Mitsubishi cement plant, on the Lucerne Valley side."},"38":{"closed":false,"text":"No closure listed. Chains required from 1 mile east of Forest Falls to Greenway Dr in Big Bear City."},"10":{"closed":true,"text":"I-10 is closed at Rancho Ave in Colton, due to flooding. Westbound is also down to 1 lane at Tippecanoe Ave and 2 lanes at Rancho Ave."},"210":{"closed":false,"text":"No traffic restrictions reported on I-210."},"15":{"closed":false,"text":"I-15 southbound is down to 1 lane at the Riverside county line in Ontario, due to flooding."}},"resort":{"at":"2027-01-01T17:36-08:00","lifts":"2 of 11","trails":"17 of 31","depth":"12 to 18 in","day":"1 in","season":"15 in","notes":["Resort message, 2:30 PM Friday: Caltrans has closed Hwy 330 until 8 AM Saturday. Caltrans' own page no longer lists that closure, so check it before you go.","Friday's night sessions are canceled. All activities are expected to reopen Saturday.","The resort expected about another foot of snow Friday night."]},"drive":{"at":"2027-01-01T17:37-08:00","38":"132 miles, 2 hr 54 min","18b":"138 miles, 2 hr 57 min on a toll route"},"ticket":{"at":"2027-01-01T18:15-08:00","day":"$169","both":"$188","low":"","out":false}};
+const $=id=>document.getElementById(id),E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),TZ="America/Los_Angeles";
+const ck=t=>new Date(t).toLocaleTimeString("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit"}),dy=t=>new Date(t).toLocaleDateString("en-US",{timeZone:TZ,weekday:"short",month:"short",day:"numeric"}),when=t=>dy(t)==dy(Date.now())?ck(t):ck(t)+", "+dy(t),age=t=>(Date.now()-Date.parse(t))/6e4,pt=o=>{const v=Object.values(o||{});return v.length>1?v[0]+"T"+v[1]+"-08:00":""};
+let REP=R0,LIVE={};try{LIVE=JSON.parse(localStorage.getItem("bb-live"))||{}}catch(e){}
+const keep=(k,d)=>{LIVE[k]={at:Date.now(),d};try{localStorage.setItem("bb-live",JSON.stringify(LIVE))}catch(e){}};
+const J=async u=>{for(let i=0;;i++)try{const c=new AbortController,t=setTimeout(()=>c.abort(),15e3),r=await fetch(u,{signal:c.signal});clearTimeout(t);if(!r.ok)throw Error(r.status);return await r.json()}catch(e){if(i>1)throw e;await new Promise(s=>setTimeout(s,1500*(i+1)))}};
+
+/* the ways up. f picks the checkpoints a car passes going up; go is the town that keeps a maps app on this road */
+const W=[
+{id:"38",n:"Hwy 38",s:"Hwy 38",v:"Redlands, Angelus Oaks, Onyx Summit",go:"Angelus Oaks, CA",q:38,f:l=>l.route=="SR-38"&&l.direction=="East",a:6,p:"-117.1844,34.0621 -117.17,34.07 -117.1345,34.0705 -117.0476,34.0796 -116.9826,34.099 -116.9738,34.1081 -116.9744,34.1512 -116.9113,34.1641 -116.7899,34.1627 -116.7194,34.1923 -116.7431,34.2114 -116.8059,34.2315 -116.8439,34.2612 -116.868,34.2475 -116.889,34.2363"},
+{id:"18b",n:"Hwy 18 from Lucerne Valley",s:"Lucerne side",v:"I-15, Apple Valley, Lucerne Valley, then the back of the mountain",go:"Lucerne Valley, CA",q:18,f:l=>l.route=="SR-18"&&l.direction=="South"&&+l.latitude>34.3,a:6,p:"-117.4491,34.2736 -117.415,34.383 -117.36,34.4705 -117.18,34.4706 -117.06,34.446 -116.968,34.444 -116.88,34.385 -116.8473,34.3531 -116.8322,34.3342 -116.8074,34.3102 -116.8028,34.2908 -116.8358,34.2743 -116.8456,34.2612"},
+{id:"330",n:"Hwy 330",s:"Hwy 330",v:"Highland, Running Springs, then 18 past Snow Valley",go:"Running Springs, CA",q:330,f:l=>l.route=="SR-330"&&l.direction=="North"||l.route=="SR-18"&&l.direction=="North"&&+l.longitude>-117.102&&+l.longitude<-116.95,p:"-117.2039,34.1295 -117.1831,34.1832 -117.1467,34.1846 -117.132,34.2046 -117.1053,34.2054 -117.0788,34.2138 -117.0337,34.2254 -116.9775,34.2424 -116.9502,34.2382 -116.9115,34.2436 -116.889,34.2363"},
+{id:"18f",n:"Hwy 18 from San Bernardino",s:"Front of 18",v:"Waterman Canyon, Crestline, then Running Springs",go:"Crestline, CA",q:18,f:l=>l.route=="SR-18"&&l.direction=="North"&&+l.longitude<-116.95,p:"-117.2784,34.1449 -117.2731,34.1821 -117.281,34.2017 -117.2882,34.2168 -117.3032,34.2273 -117.2907,34.2286 -117.2539,34.2274 -117.1894,34.2351 -117.147,34.2334 -117.1094,34.2076"}];
+const XY=(x,y)=>[(+x+117.49)*827,(34.51-y)*1e3].map(v=>v.toFixed(1)),PL=s=>"M"+s.split(" ").map(c=>XY(...c.split(",")).join(" ")).join("L");
+const FW=["-117.49,34.0669 -117.3706,34.0685 -117.3134,34.0652 -117.2547,34.0662 -117.1974,34.0634 -117.1677,34.0567 -117.1382,34.0327 -117.0653,34.0049","-117.49,34.1359 -117.3536,34.1342 -117.3141,34.1458 -117.2668,34.1446 -117.2039,34.1295 -117.1993,34.1076 -117.1974,34.0634","-117.49,34.17 -117.4491,34.2736"];
+const LB=[["Snow Summit",-116.889,34.2363,0,30,"middle"],["Running Springs",-117.109,34.2076,-4,28,"middle","s"],["Angelus Oaks",-116.974,34.151,14,26,"start","s"],["Lucerne Valley",-116.968,34.444,0,-14,"middle","s"],["Crestline",-117.303,34.2273,-10,6,"end","s"],["Redlands",-117.184,34.062,-4,30,"middle","s"],["I-10",-117.42,34.067,0,-10,"middle","s"],["I-210",-117.42,34.1355,0,-10,"middle","s"],["I-15",-117.43,34.33,-12,0,"end","s"],["38",-116.79,34.163,8,28,"middle"],["330",-117.19,34.165,-12,0,"end"],["18",-117.02,34.23,0,-12,"middle"],["18",-116.905,34.4,16,0,"start"]];
+
+const signs=()=>(LIVE.cms?.d||[]),said=(re,not)=>signs().find(s=>/CLOS/.test(s.x)&&re.test(s.x)&&!(not&&not.test(s.x)));
+const SG={"38":()=>said(/\b(SR|HWY|CA|RTE|ROUTE)?[- ]?38\b/),"330":()=>said(/\b(SR|HWY|CA|RTE|ROUTE)?[- ]?330\b/),"18f":()=>said(/\b(SR|HWY|CA|RTE|ROUTE)[- ]?18\b/,/LUCERNE|CUSHENBURY/),"18b":()=>said(/\b(SR|HWY|CA|RTE|ROUTE)[- ]?18\b.*(LUCERNE|CUSHENBURY)/)};
+/* A closure shows when Caltrans' road page, a highway sign or the checkpoint list says so. Once the road page reading is over 90 minutes old it no longer counts as current, and "no closure" is never claimed from it */
+const state=w=>{const r=REP.roads[w.id],fresh=age(REP.roads.at)<90,sg=SG[w.id](),L=(LIVE.cc?.d||[]).filter(c=>w.f(c)),ccOK=LIVE.cc&&age(new Date(LIVE.cc.at).toISOString())<45,rc=L.find(c=>c.s=="RC"||/closed/i.test(c.t)),on=L.filter(c=>/^R-?[123]/.test(c.s)),lv=on.map(c=>c.s.replace(/^R-?/,"R-").slice(0,3)).sort().at(-1)||"",new1=on.map(c=>c.at).sort().at(-1),sgOK=sg&&age(new Date(LIVE.cms.at).toISOString())<45;
+ const closed=fresh&&r.closed||sgOK||rc&&ccOK,k=closed?"closed":!fresh?"ask":lv||/Chains required/.test(r.text)&&!ccOK?"chains":"none";
+ return{k,lv,on,n:L.length,new1,ccOK,fresh,r,sg:sgOK&&sg,rc}};
+const TAG={closed:"Closed",chains:"Chains required",none:"No closure listed",ask:"Check Caltrans"};
+const draw=()=>{const S=Object.fromEntries(W.map(w=>[w.id,state(w)])),at=REP.roads.at,fresh=age(at)<90;
+ const nm=i=>W.find(w=>w.id==i).s,cl=["330","18f","38","18b"].filter(i=>S[i].k=="closed"),ch=["38","18b","330","18f"].filter(i=>S[i].k=="chains"),no=["38","18b","330","18f"].filter(i=>S[i].k=="none"),L=[];
+ if(S["330"].k=="closed")L.push("Hwy 330 closed");else if(S["330"].lv&&fresh)L.push("Hwy 330 chains on");if(S["38"].k=="closed")L.push("Hwy 38 closed");else if(S["38"].lv)L.push("Hwy 38 chains on");else if(S["38"].k=="none")L.push("Hwy 38 no closure");
+ if(cl.length==4)L.splice(0,9,"All roads closed","Do not head up");if(!L.length)L.push("Check Caltrans","before you go");else if(!fresh&&cl.length<4)L.push("Check before you go");
+ const tk=REP.ticket;if((tk.low||tk.out)&&age(tk.at)<120)L.push(tk.out?"Tickets sold out":"Tickets low");
+ $("led").innerHTML=L.map(x=>`<span>${E(x)}</span>`).join("");
+ const and=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a.at(-1),full=i=>W.find(w=>w.id==i).n;
+ $("sub").textContent=fresh?[cl.length?`Closed: ${and(cl.map(full))}.`:"",ch.length?`No closure listed, chains required: ${and(ch.map(full))}.`:"",no.length?`No closure or chain rule listed: ${and(no.map(full))}.`:""].filter(Boolean).join(" "):`Caltrans' road page was last read here at ${when(at)}, too long ago to count. Tap a Caltrans button below for the closures now.`;
+ $("upd").textContent=`Road page read ${when(at)}. Chain rules and signs read ${LIVE.cc?when(LIVE.cc.at):"not yet"}.`;
+ $("roadT").textContent=`Closures come from Caltrans' road page, read ${when(at)}. Chain checkpoints and highway signs are live, read ${LIVE.cc?when(LIVE.cc.at):"not yet"}.`;
+ $("list").innerHTML=W.map(w=>{const s=S[w.id],d=REP.drive[w.id],b=[];
+  if(s.fresh)b.push(s.r.text);else b.push(`${s.r.closed?"It was closed":"No closure was listed"} at ${when(at)}. That is too old to rely on.`);
+  if(s.sg&&!(s.fresh&&s.r.closed))b.push(`A highway sign now says: ${s.sg.x}.`);
+  if(s.ccOK)b.push(s.on.length?`Live list: ${s.lv} at ${s.on.length} of ${s.n} checkpoints going up, last changed ${when(s.new1)}.`:"Live list: no chain rule at the checkpoints going up.");
+  return`<article class="road ${s.k}"><header><h3>${w.n}</h3><span class="tag">${TAG[s.k]}${s.k=="chains"&&s.lv?" "+s.lv:""}</span></header><p class="t">${w.v}</p>${b.map(x=>`<p>${E(x)}</p>`).join("")}${d?`<p class="t">From West LA: ${E(d)}, with Friday evening traffic and closures (Google Maps, ${when(REP.drive.at)}). Chain stops and snow can add to that.</p>`:""}<div class="btns"><a class="b f" href="https://roads.dot.ca.gov/?roadnumber=${w.q}">Caltrans: Hwy ${w.q} now</a>${s.k=="closed"?"":`<a class="b" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent("Snow Summit, Big Bear Lake, CA")}&waypoints=${encodeURIComponent(w.go)}&travelmode=driving">Directions</a>`}</div></article>`}).join("");
+ const t=said(/\bI?-?10 CLOS/),f=fresh;$("fwy").innerHTML=`<h3>Getting across the valley</h3><p>${E(f?["10","210","15"].map(k=>REP.roads[k]?.text||"").join(" "):`At ${when(at)}: ${REP.roads["10"].text}`)}</p>${t&&age(new Date(LIVE.cms.at).toISOString())<45?`<p>A highway sign now says: ${E(t.x)}.</p>`:""}<div class="btns"><a class="b" href="https://roads.dot.ca.gov/?roadnumber=10">Caltrans: I-10 now</a><a class="b" href="https://roads.dot.ca.gov/?roadnumber=210">I-210</a><a class="b" href="https://quickmap.dot.ca.gov/">QuickMap</a></div>`;
+ const dot=W.flatMap(w=>S[w.id].ccOK?S[w.id].on:[]);
+ $("map").innerHTML=FW.map(p=>`<path class="v" d="${PL(p)}"/>`).join("")+`<path d="${PL("-116.972,34.244 -116.94,34.249 -116.91,34.251 -116.885,34.256")}" style="stroke:var(--lake);stroke-width:13"/>`+[...W].reverse().map(w=>`<path class="r ${S[w.id].k}" d="${PL(w.p)}"/>${S[w.id].k=="chains"&&w.a?`<path class="r" d="${PL(w.p.split(" ").slice(0,w.a).join(" "))}"/>`:""}`).join("")+dot.map(c=>{const[x,y]=XY(c.longitude,c.latitude);return`<circle cx="${x}" cy="${y}" r="6"/>`}).join("")+(([x,y])=>`<path d="M${x-13} ${+y+9}l13 -22l13 22z" style="fill:var(--ink);stroke:var(--card);stroke-width:3"/>`)(XY(-116.889,34.2363).map(Number))+LB.map(([t,x,y,a,b,m,c])=>{const[p,q]=XY(x,y);return`<text x="${+p+a}" y="${+q+b}" text-anchor="${m}" class="${c||""}">${t}</text>`}).join("")};
+const rk=x=>/CLOS/.test(x)?(/\b(330|38|18)\b|SR330/.test(x)?3:/\b10 CLOS/.test(x)?2:1):0,drawSigns=()=>{const g={};for(const s of signs())if(/CHAIN|CLOS|STORM|SNOW|\bICE|FLOOD|AVOID|SLIDE|VISIB/.test(s.x))(g[s.x]=g[s.x]||[]).push(s);const a=Object.entries(g).sort((a,b)=>rk(b[0])-rk(a[0]));$("signT").textContent=LIVE.cms?`Read live from Caltrans, ${when(LIVE.cms.at)}. Signs near San Bernardino and on the mountain that warn of something.`:"The signs couldn't be read just now.";
+ $("signL").innerHTML=a.map(([x,l])=>`<div><div class="led">${l[0].p.map(q=>q.map(y=>`<span>${E(y)}</span>`).join("")).join("<span>&nbsp;</span>")}</div><p>${E([...new Set(l.map(s=>s.r+" "+s.dir))].slice(0,5).join(", "))}. Posted ${when(l.map(s=>s.at).sort().at(-1))}.</p></div>`).join("")||(LIVE.cms?"<p>No warnings on the signs right now.</p>":"")};
+
+const B="https://cwwp2.dot.ca.gov/data/d8/",near=l=>+l.latitude>33.95&&+l.latitude<34.45&&+l.longitude>-117.46&&+l.longitude<-116.7;
+const getCC=async()=>{const r=await J(B+"cc/ccStatusD08.json?t="+Date.now());keep("cc",r.data.map(({cc:{location:l,statusData:s}})=>({route:l.route,direction:l.direction,latitude:l.latitude,longitude:l.longitude,s:s.status,t:s.statusDescription,at:pt(s.statusTimestamp)})).filter(c=>/^SR-(18|38|330)$/.test(c.route)))};
+const getCMS=async()=>{const r=await J(B+"cms/cmsStatusD08.json?t="+Date.now());keep("cms",r.data.filter(({cms:c})=>near(c.location)&&/true/i.test(c.inService)).map(({cms:{location:l,message:m}})=>{const p=[1,2].map(n=>[1,2,3].map(i=>(m["phase"+n]||{})[`phase${n}Line${i}`]).map(t=>/not reported/i.test(t)?"":String(t||"").trim()).filter(Boolean)).filter(a=>a.length);return{r:l.route,dir:{North:"northbound",South:"southbound",East:"eastbound",West:"westbound"}[l.direction]||"",p,x:p.flat().join(" ").toUpperCase(),at:pt(m.messageTimestamp)}}).filter(s=>s.x))};
+const roads=async()=>{await Promise.allSettled([getCC(),getCMS()]);draw();drawSigns()};
+
+/* weather, straight from the National Weather Service */
+const G="https://api.weather.gov/";
+const wx=async()=>{const[a,f,h]=await Promise.allSettled([J(G+"alerts/active?point=34.2244,-116.8886"),J(G+"gridpoints/SGX/77,78/forecast"),J(G+"gridpoints/SGX/77,78/forecast/hourly")]);
+ if(a.status=="fulfilled")keep("al",a.value.features.map(x=>x.properties).map(p=>({e:p.event,o:p.onset,u:p.ends||p.expires,s:p.sent,d:p.description})));
+ if(f.status=="fulfilled")keep("fc",f.value.properties.periods.slice(0,5).map(p=>({n:p.name,t:p.temperature,d:p.detailedForecast,day:p.isDaytime,e:p.endTime})));
+ if(h.status=="fulfilled")keep("hr",h.value.properties.periods.slice(0,60).map(p=>({s:p.startTime,t:p.temperature,r:p.probabilityOfPrecipitation?.value??0,w:p.windSpeed,d:p.shortForecast})));drawWx()};
+const drawWx=()=>{const{al,fc,hr}=LIVE;$("wxT").textContent=fc?`National Weather Service, read ${when(fc.at)}.`:"The forecast couldn't be read just now. Use the link below.";
+ const A=al?al.d.filter(x=>Date.parse(x.u)>Date.now()&&!/has been (replaced|cancelled|canceled)|no longer in effect/i.test(x.d||"")):[];
+ $("warnL").innerHTML=al?A.length?A.map(x=>{const w=(x.d.match(/WHAT\.\.\.([\s\S]*?)(?=\n?\s*\*|$)/)||[])[1]||"";return`<div class="warn"><h3>${E(x.e)} until ${when(x.u)}</h3><p>${E(w.replace(/\s+/g," ").trim())}</p><details><summary>Full text</summary><p style="white-space:pre-line">${E(x.d)}</p></details></div>`}).join(""):`<p>No weather warnings for Snow Summit right now.</p>`:"";
+ $("fcL").innerHTML=fc?fc.d.filter(p=>Date.parse(p.e)>Date.now()).slice(0,4).map(p=>`<h3 style="margin-top:14px">${E(p.n)}, ${p.day?"high":"low"} ${p.t}°F</h3><p>${E(p.d)}</p>`).join(""):"";
+ const H=hr?hr.d.filter(x=>Date.parse(x.s)>Date.now()-36e5).slice(0,30):[];$("hrH").hidden=!H.length;
+ $("hrL").innerHTML=H.length?`<table><tr><th scope="row">Time</th>${H.map((x,i)=>{const t=new Date(x.s).toLocaleTimeString("en-US",{timeZone:TZ,hour:"numeric"});return`<th scope="col">${!i||/^12 ?AM/.test(t.replace(/\u202f/g," "))?new Date(x.s).toLocaleDateString("en-US",{timeZone:TZ,weekday:"short"})+" ":""}${t}</th>`}).join("")}</tr><tr><th scope="row">°F</th>${H.map(x=>`<td>${x.t}</td>`).join("")}</tr><tr><th scope="row">Rain or snow</th>${H.map(x=>`<td>${x.r}%</td>`).join("")}</tr><tr><th scope="row">Wind</th>${H.map(x=>`<td>${E(x.w)}</td>`).join("")}</tr></table>`:""};
+
+/* lifts and tickets come from report.json, each with the time it was read */
+const drawRep=()=>{const r=REP.resort,t=REP.ticket,old=age(r.at)>360;$("liftT").textContent=`Resort report, read ${when(r.at)}.${old?" That is hours ago, so open the live report below.":""}`;
+ $("liftD").innerHTML=[["Lifts running",r.lifts],["Trails open",r.trails],["Snow depth",r.depth],["New snow, 24 hours",r.day],["Season total",r.season]].map(([a,b])=>`<dt>${a}</dt><dd>${E(b)}</dd>`).join("");$("liftN").innerHTML=r.notes.map(n=>`<li>${E(n)}</li>`).join("");
+ $("tixT").textContent=`Online price for Saturday, Jan 2, adult, read ${when(t.at)}. Prices can change.`;const o=age(t.at)>120,lo=t.low||t.out;$("tixS").innerHTML=lo?`<div class="warn"><h3>${E(t.low||"Saturday is sold out online")}</h3><p>${o?"That reading is hours old. Open":"Open"} the live calendar to see what is left.</p></div>`:`<p><b>${o?"No low ticket mark at the last reading, which is hours old. Open the live calendar.":"No low ticket mark on Saturday."}</b></p>`;$("tixD").innerHTML=`<dt>Day, 8:30 AM to 6 PM</dt><dd>${E(t.day)}</dd><dt>Day and night, to 8:30 PM</dt><dd>${E(t.both)}</dd>`;
+ $("how").textContent=`While this page is open, chain rules and signs reload every 3 minutes, camera photos every minute and weather every 15. Caltrans' road page, the lift report, drive times and the ticket calendar can't be read live by this page. Each shows the time it was last read.`};
+const getRep=async()=>{try{const r=await J("report.json?t="+Date.now());if(r.roads&&Date.parse(r.roads.at)>=Date.parse(REP.roads.at))REP=r}catch(e){}draw();drawRep()};
+
+/* cameras: a photo that reloads, and live video on a tap where Caltrans streams it */
+const C=[["i210291jct330","I-210 at the Hwy 330 turnoff","Highland, 1,341 ft"],["i210293greenspotfifthst","I-210 at Fifth St","Highland, just south of Hwy 330","210_293"],["i210367delrosaaveofframp","I-210 at Del Rosa Ave","San Bernardino, west of Hwy 330","210_367"],["i1512903minorte138","I-15 near Hwy 138","Cajon Pass, the way to Lucerne Valley","15_129"],["sr18125lakegregory","Hwy 18 at Lake Gregory Dr","On the mountain near Crestline, 5,141 ft","18_125"],["i10200i210","I-10 at I-210","Redlands, near the start of Hwy 38","10_200"]];
+const pic=id=>`https://cwwp2.dot.ca.gov/data/d8/cctv/image/${id}/${id}.jpg?t=${Date.now()}`;
+$("camL").innerHTML=C.map(c=>`<div><button class="cam" data-c="${c[0]}" ${c[3]?"":"disabled style='cursor:default'"}><img alt="Caltrans camera, ${E(c[1])}" onerror="this.style.opacity=0" onload="this.style.opacity=1"><i>${c[3]?"Tap for live video":"Photo"}</i></button><h3>${E(c[1])}</h3><p class="t">${E(c[2])}</p></div>`).join("");
+const cams=()=>{if(document.hidden)return;document.querySelectorAll(".cam").forEach(b=>{if(!b.querySelector("video"))b.querySelector("img").src=pic(b.dataset.c)});$("camT").textContent=`Photos loaded ${ck(Date.now())}. Most are dark until sunrise.`};
+let hlsP;const lib=()=>self.Hls?Promise.resolve():hlsP||(hlsP=new Promise((y,n)=>{const s=document.createElement("script");s.src="hls.light.min.js";s.onload=y;s.onerror=()=>{hlsP=0;n()};document.body.append(s)}));
+$("camL").onclick=async e=>{const b=e.target.closest(".cam");if(!b||b.disabled)return;const c=C.find(x=>x[0]==b.dataset.c),i=b.querySelector("i"),o=b.querySelector("video");if(o){b.h&&b.h.destroy();b.h=0;o.remove();i.textContent="Tap for live video";b.querySelector("img").src=pic(c[0]);return}
+ const v=Object.assign(document.createElement("video"),{muted:true,playsInline:true,autoplay:true}),u=`https://wzmedia.dot.ca.gov/D8/LB-8_${c[3]}.stream/playlist.m3u8`,bad=()=>{if(!v.isConnected)return;b.h&&b.h.destroy();b.h=0;v.remove();i.textContent="Video is down. Tap to retry"};v.setAttribute("playsinline","");v.setAttribute("muted","");v.style.opacity=0;i.before(v);i.textContent="Connecting";v.onplaying=()=>{v.style.opacity=1;i.textContent="Live. Tap to stop"};const T=setTimeout(()=>{if(v.style.opacity=="0")bad()},25e3);v.addEventListener("playing",()=>clearTimeout(T));
+ if(/Apple/.test(navigator.vendor)&&v.canPlayType("application/vnd.apple.mpegurl")){v.src=u;v.onerror=bad;v.play().catch(()=>{})}else try{await lib();if(!v.isConnected)return;const h=b.h=new Hls({maxBufferLength:12});h.on(Hls.Events.ERROR,(x,d)=>{if(d.fatal)bad()});h.loadSource(u);h.attachMedia(v);v.play().catch(()=>{})}catch(x){bad()}};
+
+draw();drawSigns();drawRep();if(LIVE.fc)drawWx();roads();wx();getRep();cams();
+setInterval(()=>{if(!document.hidden){roads();getRep()}},18e4);setInterval(()=>{if(!document.hidden)wx()},9e5);setInterval(cams,6e4);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(!LIVE.cc||Date.now()-LIVE.cc.at>12e4){roads();getRep()}if(!LIVE.fc||Date.now()-LIVE.fc.at>6e5)wx();cams()}});
+if("serviceWorker"in navigator&&location.protocol=="https:"&&/github\.io$/.test(location.hostname)){navigator.serviceWorker.getRegistrations().then(a=>a.forEach(r=>{if(!/big-bear\/$/.test(r.scope))r.unregister()}));navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+</body>
+</html>
