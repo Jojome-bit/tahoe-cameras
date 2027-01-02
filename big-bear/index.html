@@ -49,7 +49,7 @@ p{margin:8px 0;max-width:70ch}.t{color:var(--soft);font-size:14px;margin:4px 0 1
 dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:10px 0}dt{color:var(--soft)}dd{margin:0;font-weight:700}
 .adv{border-left:6px solid #1b5e9e;padding:2px 0 2px 14px;margin:12px 0}.adv p:first-child{font-size:19px;font-weight:700;line-height:1.3;margin-top:0}
 .cw{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums}.ct{width:100%;max-width:900px;font-size:15px}.ct th,.ct td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.3}.ct th{font-weight:700}.ct thead th{color:var(--soft);font-size:14px;font-weight:600}
-#ct{display:block;width:100%;max-width:640px;height:420px;border:2px solid var(--line);border-radius:8px;background:#fff}
+#ctw{max-width:640px;height:404px;border:2px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}#ct{display:block;border:0;transform-origin:0 0;background:#fff}
 .led{background:#111;color:#ffb000;font:700 14px/1.35 ui-monospace,Menlo,monospace;border-radius:5px;padding:9px;text-align:center;text-transform:uppercase}.led span{display:block}.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.signs p{margin:5px 0 0;font-size:14px;color:var(--soft)}
 .cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}.cams h3{font-size:16px;margin-top:6px}.cams .t{margin:0}
 .cam{background:#000;border-radius:8px;overflow:hidden;position:relative;aspect-ratio:4/3;display:block;width:100%;border:0;padding:0;color:#dbe3e1;font:500 15px Overpass,Arial,sans-serif;cursor:pointer}.cam img,.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}.cam i{position:absolute;left:8px;bottom:8px;background:#000c;color:#fff;font-style:normal;font-weight:600;font-size:14px;padding:5px 9px;border-radius:5px}#info .cam{margin:8px 0}
@@ -87,7 +87,7 @@ header{gap:0 12px}#upd{font-size:14px}h1{font-size:14px}#line{margin:2px 0 3px}#
 <li><b>Hwy 330 stays open and its chain rule comes off:</b> it becomes the better pick, because it is about 27 miles shorter.</li>
 <li><b>I-15 closes at Cajon Pass:</b> the Lucerne Valley way is cut off too, so wait.</li></ul>
 <p>This is a suggestion, worked out from Caltrans and National Weather Service readings. Look at Caltrans' page below right before leaving. On the way, the signs and the officers at the checkpoint decide.</p></section>
-<section id="now"><h2>In Caltrans' own words</h2><p class="t">This is Caltrans' road page itself, live. A closure shows here first. It reloads every 5 minutes.</p><div class="seg" id="cts" role="group" aria-label="Highway"></div><iframe id="ct" title="Caltrans road conditions" loading="lazy"></iframe><p>By phone: <a href="tel:18004277623">1-800-427-7623</a>. Live map: <a href="https://quickmap.dot.ca.gov/">Caltrans QuickMap</a></p></section>
+<section id="now"><h2>In Caltrans' own words</h2><p class="t">This is Caltrans' road page itself, live. A closure shows here first. It reloads every 5 minutes.</p><div class="seg" id="cts" role="group" aria-label="Highway"></div><div id="ctw"><iframe id="ct" title="Caltrans road conditions" loading="lazy"></iframe></div><p>By phone: <a href="tel:18004277623">1-800-427-7623</a>. Live map: <a href="https://quickmap.dot.ca.gov/">Caltrans QuickMap</a></p></section>
 <section id="chains"><h2>Where our chains go on and come off</h2><p class="t" id="chT"></p><div class="ways" id="chL"></div>
 <h3>What each level means for us</h3><p>We have two-wheel-drive cars with chains, so the three levels come to nearly the same thing.</p><ul>
 <li><b>R-1:</b> chains on. The one way out is snow tires on both drive wheels, and then the chains still have to be in the car.</li>
@@ -213,7 +213,7 @@ const makePins=()=>{for(const p of pins)p.el.remove();pins=[];const P=pick();
  const sm=pin("summit",-116.889,34.2363,"h","Snow Summit",()=>{const a=sides(17,ph()?104:110,20);return[a[0],a[3],a[2],a[1],a[4]]},m=>sm.el.innerHTML=`<u>${ic.ski}</u>${m=="bare"?"":"<em>Snow Summit</em>"}`,{must:1});
  const ord=[PK,...W.filter(w=>w!=PK)];
  for(const w of [...ord.filter(w=>state(w).k!="closed"),...ord.filter(w=>state(w).k=="closed")]){const s=state(w);
-  if(s.k=="closed"){const q=s.r.at||w.g,p=pin("x:"+w.id,q[0],q[1],"k x",w.n+" closed",()=>sides(13,88,34),m=>p.el.innerHTML=`<u><b></b></u>${m=="bare"?"":`<em>Closed<small>${E(w.id=="18f"?"Front of 18":w.s)}</small></em>`}`,{l:"chains"})}
+  if(s.k=="closed"){const q=s.r.at||w.g,p=pin("x:"+w.id,q[0],q[1],"k x",w.n+" closed",()=>sides(13,88,34),m=>p.el.innerHTML=`<u><b></b></u>${m=="bare"?"":`<em>Closed<small>${E(w.id=="18f"?"Front of 18":w.s)}</small></em>`}`,{l:"chains",must:1})}
   else if(s.first){const f=s.first,nm=w.id=="18b"?"Hwy 18":w.s,p=pin("on:"+w.id,f.lon,f.lat,"k","Chains go on here, "+w.n,()=>sides(19,98,36),m=>p.el.innerHTML=`<u><b>R${lev(s.lv)}</b></u>${m=="bare"?"":`<em>Chains on<small>${nm}, ${Number(f.e||0).toLocaleString("en-US")} ft</small></em>`}`,{l:"chains",must:1})}}
  if(P.k=="go"){const q=PK.sub(0,PK.at([-117.06,34.446])).at(-1),p=pin("pick",q[0],q[1],"p","Safest way up: Hwy 18 from Lucerne Valley",()=>[[0,-30],[0,30],[-30,-30],[30,30]].map(([dx,dy])=>({dx,dy,b:[dx-72,dy-16,dx+72,dy+16]})),()=>p.el.innerHTML="<u>Safest way up now</u>",{min:250})}
  const la=pin("la",-118.4475,34.0325,"h","West LA",()=>sides(17,64,20),m=>la.el.innerHTML=`<u>${ic.home}</u>${m=="bare"?"":"<em>West LA</em>"}`);
@@ -299,6 +299,7 @@ $("camL").onclick=play;
 /* Caltrans' own page, live */
 const CT=[["18","Hwy 18"],["330","Hwy 330"],["38","Hwy 38"],["15","I-15"],["210","I-210"],["10","I-10"]];let ctq="18";const ct=()=>{$("ct").src=`https://roads.dot.ca.gov/roadscell.php?roadnumber=${ctq}`;for(const b of $("cts").children)b.setAttribute("aria-pressed",b.dataset.q==ctq)};
 $("cts").innerHTML=CT.map(([q,n])=>`<button data-q="${q}">${n}</button>`).join("");$("cts").onclick=e=>{if(e.target.dataset.q){ctq=e.target.dataset.q;ct()}};ct();setInterval(()=>{if(!document.hidden)ct()},3e5);
+new ResizeObserver(()=>{const w=$("ctw").clientWidth,f=Math.min(1,w/490);Object.assign($("ct").style,{width:w/f+"px",height:400/f+"px",transform:`scale(${f})`})}).observe($("ctw"));
 /* bottom tabs on a phone */
 const tabs=[...$("nav").children],mark=()=>{let k=0;tabs.forEach((a,i)=>{if($(a.hash.slice(1)).getBoundingClientRect().top<innerHeight*.4)k=i});tabs.forEach((a,i)=>a.setAttribute("aria-current",i==k))};addEventListener("scroll",mark,{passive:true});mark();$("nav").addEventListener("click",()=>$("info").classList.remove("open"));
 
